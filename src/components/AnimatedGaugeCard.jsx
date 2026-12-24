@@ -24,11 +24,11 @@ export default function AnimatedGaugeCard({
   // SVG Gauge Geometry Constants (240° Arc)
   const cx = 150;
   const cy = 135;
-  const R = 95;
-  const startAngle = 150; // starts bottom-left
-  const totalAngle = 240; // spans 240° across top to bottom-right
-  const fullCircumference = 2 * Math.PI * R; // ~596.90
-  const arcLength = fullCircumference * (totalAngle / 360); // ~397.93
+  const R = 96;
+  const startAngle = 150;
+  const totalAngle = 240;
+  const fullCircumference = 2 * Math.PI * R;
+  const arcLength = fullCircumference * (totalAngle / 360);
   const arcGap = fullCircumference - arcLength;
 
   useEffect(() => {
@@ -36,9 +36,7 @@ export default function AnimatedGaugeCard({
       ([entry]) => {
         setIsIntersecting(entry.isIntersecting);
       },
-      {
-        threshold: 0.2, // Trigger smoothly when 20% of card enters viewport
-      }
+      { threshold: 0.2 }
     );
 
     const node = cardRef.current;
@@ -57,13 +55,11 @@ export default function AnimatedGaugeCard({
     }
 
     if (!isIntersecting) {
-      // Re-arm animation: reset back to 0 when scrolled out of view
       setDisplayValue(0);
       setArcProgress(0);
       return;
     }
 
-    // Scroll-triggered 60fps count-up and arc easing animation (~1.2s duration)
     const duration = 1200;
     const startTime = performance.now();
     const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
@@ -73,7 +69,6 @@ export default function AnimatedGaugeCard({
       const progress = Math.min(1, elapsed / duration);
       const eased = easeOutCubic(progress);
 
-      // Update both display number and arc progress synchronously
       setDisplayValue(eased * targetValue);
       setArcProgress(eased * targetPct);
 
@@ -94,13 +89,12 @@ export default function AnimatedGaugeCard({
     };
   }, [isIntersecting, targetValue, targetPct]);
 
-  // Indicator coordinate at current progress - 100% lockstep with arcProgress
+  // Indicator coordinate at current progress - lockstep with arcProgress
   const currentAngle = startAngle + arcProgress * totalAngle;
   const currentRad = (currentAngle * Math.PI) / 180;
   const dotX = cx + R * Math.cos(currentRad);
   const dotY = cy + R * Math.sin(currentRad);
 
-  // Formatter for center readout
   const formatReadout = (val) => {
     const rounded = Math.round(val);
     const str = rounded.toLocaleString('fr-FR').replace(/\u202f/g, ' ');
@@ -108,11 +102,9 @@ export default function AnimatedGaugeCard({
   };
 
   const currentPercentage = Math.round(arcProgress * 100);
-
   const isStock = variant === 'stock';
   const gradientId = isStock ? 'stockGaugeGrad' : 'profitGaugeGrad';
 
-  // Capacity / target badge text based on language
   const badgeLabel = isStock
     ? (lang === 'ar' ? 'سعة المستودع' : lang === 'fr' ? 'capacité' : 'capacity')
     : (lang === 'ar' ? 'الهدف السنوي' : lang === 'fr' ? 'objectif' : 'target');
@@ -120,69 +112,45 @@ export default function AnimatedGaugeCard({
   return (
     <div
       ref={cardRef}
-      className="bg-white dark:bg-[#11211B] rounded-2xl sm:rounded-3xl p-2.5 sm:p-6 lg:p-7 shadow-xs dark:shadow-[0_10px_30px_rgba(0,0,0,0.45)] border border-slate-200/90 dark:border-[#C6A46C]/15 hover:shadow-md dark:hover:border-[#C6A46C]/30 transition-all duration-300 flex flex-col justify-between relative overflow-hidden group w-full"
+      className="bg-white dark:bg-[#111B17] rounded-xl p-3 sm:p-6 border border-[#E6E2DA] dark:border-[#1F2E28] shadow-[0_1px_2px_rgba(17,24,20,0.03)] hover:border-[#D5CFC2] dark:hover:border-[#2B3F37] transition-colors duration-200 flex flex-col justify-between relative w-full"
     >
-      {/* Background Ambience */}
-      <div
-        className={`absolute -top-16 -right-16 w-32 sm:w-44 h-32 sm:h-44 rounded-full blur-2xl sm:blur-3xl pointer-events-none transition-opacity duration-500 ${
-          isStock ? 'bg-[#1B4332]/5 dark:bg-emerald-500/5 group-hover:bg-[#1B4332]/10 dark:group-hover:bg-emerald-500/10' : 'bg-[#B08D57]/10 dark:bg-[#C6A46C]/10 group-hover:bg-[#B08D57]/15 dark:group-hover:bg-[#C6A46C]/15'
-        }`}
-      />
-
-      {/* Top Header Card Info */}
-      <div className="flex items-start justify-between relative z-10 gap-1.5 sm:gap-3">
-        <div className="space-y-0.5 sm:space-y-1 min-w-0">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <span
-              className={`w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full shrink-0 ${
-                isStock ? 'bg-[#1B4332] dark:bg-emerald-400' : 'bg-[#B08D57] dark:text-[#D4B47C]'
-              }`}
-            />
-            <h3 className="text-[11px] sm:text-base lg:text-lg font-black text-slate-900 dark:text-[#F3F5F4] tracking-tight leading-snug">
-              {title}
-            </h3>
-          </div>
-          <p className="text-[10px] sm:text-xs text-slate-500 dark:text-[#94A69E] font-medium ps-3.5 sm:ps-4.5 hidden sm:block leading-snug">
+      {/* Top Card Header - Clean Linear Hierarchy */}
+      <div className="flex items-start justify-between gap-2">
+        <div className="space-y-0.5 min-w-0">
+          <h3 className="text-[12px] sm:text-sm lg:text-base font-bold text-[#18221D] dark:text-[#ECEFED] tracking-tight leading-snug">
+            {title}
+          </h3>
+          <p className="text-[11px] text-[#7A847E] dark:text-[#7E8D85] font-medium hidden sm:block leading-snug">
             {subtitle}
           </p>
         </div>
 
-        <div
-          className={`w-7 h-7 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center border shadow-xs shrink-0 ${
-            isStock
-              ? 'bg-[#143526]/5 dark:bg-[#143526]/40 text-[#1B4332] dark:text-emerald-400 border-[#1B4332]/15 dark:border-emerald-700/40'
-              : 'bg-[#B08D57]/10 dark:bg-[#B08D57]/20 text-[#8E6F3E] dark:text-[#D4B47C] border-[#B08D57]/20 dark:border-[#C6A46C]/30'
-          }`}
-        >
-          {isStock ? <Warehouse className="w-3.5 h-3.5 sm:w-5 sm:h-5" /> : <TrendingUp className="w-3.5 h-3.5 sm:w-5 sm:h-5" />}
+        <div className="text-[#9E7D45] dark:text-[#C6A46C] shrink-0 pt-0.5">
+          {isStock ? (
+            <Warehouse className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.6} />
+          ) : (
+            <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5" strokeWidth={1.6} />
+          )}
         </div>
       </div>
 
-      {/* Center Radial Gauge Visual - Dial contains ONLY the clean numeric readout */}
-      <div className="relative flex flex-col items-center justify-center mt-1 sm:mt-2 select-none w-full">
+      {/* Center Precision Radial Gauge */}
+      <div className="relative flex flex-col items-center justify-center mt-2 sm:mt-3 select-none w-full">
         <svg
           viewBox="0 0 300 210"
-          className="w-full max-w-[140px] xs:max-w-[165px] sm:max-w-[240px] md:max-w-[270px] h-auto overflow-visible mx-auto"
+          className="w-full max-w-[140px] xs:max-w-[165px] sm:max-w-[235px] md:max-w-[260px] h-auto overflow-visible mx-auto"
         >
           <defs>
-            {/* Warehouse Stock Gradient: Forest to Deep Emerald */}
             <linearGradient id="stockGaugeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#143526" />
-              <stop offset="60%" stopColor="#1B4332" />
-              <stop offset="100%" stopColor="#2D6A4F" />
+              <stop offset="0%" stopColor="#143326" />
+              <stop offset="100%" stopColor="#2A654B" />
             </linearGradient>
 
-            {/* Season Profit Gradient: Forest Emerald to Champagne Gold */}
             <linearGradient id="profitGaugeGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#1B4332" />
-              <stop offset="50%" stopColor="#2D6A4F" />
-              <stop offset="100%" stopColor="#C6A46C" />
+              <stop offset="0%" stopColor="#143326" />
+              <stop offset="55%" stopColor="#2A654B" />
+              <stop offset="100%" stopColor="#9E7D45" />
             </linearGradient>
-
-            {/* Glowing Champagne Filter for Indicator Pin */}
-            <filter id="goldGlow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="1" stdDeviation="2.5" floodColor="#C6A46C" floodOpacity="0.6" />
-            </filter>
           </defs>
 
           {/* Background Track Arc */}
@@ -192,93 +160,89 @@ export default function AnimatedGaugeCard({
             r={R}
             fill="none"
             stroke="currentColor"
-            className="text-[#EFECE6] dark:text-[#1B332A] transition-colors duration-300"
-            strokeWidth="12"
+            className="text-[#EDEAE2] dark:text-[#1B2B24] transition-colors duration-200"
+            strokeWidth="9.5"
             strokeLinecap="round"
             strokeDasharray={`${arcLength} ${arcGap}`}
             transform={`rotate(${startAngle} ${cx} ${cy})`}
           />
 
-          {/* Smooth Animated Value Arc - ZERO CSS TRANSITIONS: driven exclusively by arcProgress */}
+          {/* Smooth Animated Value Arc - ZERO CSS TRANSITIONS */}
           <circle
             cx={cx}
             cy={cy}
             r={R}
             fill="none"
             stroke={`url(#${gradientId})`}
-            strokeWidth="13"
+            strokeWidth="10"
             strokeLinecap="round"
             strokeDasharray={`${arcProgress * arcLength} ${fullCircumference}`}
             transform={`rotate(${startAngle} ${cx} ${cy})`}
           />
 
-          {/* Champagne Gold Gliding Indicator Pin - ZERO CSS TRANSITIONS: 100% lockstep with arcProgress */}
+          {/* Minimal Precision Indicator Pin */}
           {arcProgress > 0.001 && (
             <g>
               <circle
                 cx={dotX}
                 cy={dotY}
-                r="7"
-                fill="#C6A46C"
-                stroke="#FFFFFF"
+                r="5.5"
+                fill="#FFFFFF"
+                stroke="#9E7D45"
                 strokeWidth="2.5"
-                filter="url(#goldGlow)"
               />
-              <circle cx={dotX} cy={dotY} r="2.5" fill="#143526" />
             </g>
           )}
 
           {/* Baseline Tick Marks */}
-          <circle cx="68" cy="182" r="2.5" className="fill-[#CBD5E1] dark:fill-[#325244] transition-colors duration-300" />
-          <text x="68" y="200" textAnchor="middle" fontSize="11" fontWeight="700" className="fill-[#94A3B8] dark:fill-[#7A8F85] transition-colors duration-300">
+          <circle cx="68" cy="182" r="2" className="fill-[#C5BFA8] dark:fill-[#31453D]" />
+          <text x="68" y="200" textAnchor="middle" fontSize="10.5" fontWeight="600" className="fill-[#8A948E] dark:fill-[#6B7A72]">
             0
           </text>
 
-          <circle cx="232" cy="182" r="2.5" className="fill-[#CBD5E1] dark:fill-[#325244] transition-colors duration-300" />
-          <text x="232" y="200" textAnchor="middle" fontSize="11" fontWeight="700" className="fill-[#94A3B8] dark:fill-[#7A8F85] transition-colors duration-300">
+          <circle cx="232" cy="182" r="2" className="fill-[#C5BFA8] dark:fill-[#31453D]" />
+          <text x="232" y="200" textAnchor="middle" fontSize="10.5" fontWeight="600" className="fill-[#8A948E] dark:fill-[#6B7A72]">
             {isStock ? (lang === 'ar' ? '50 طن' : '50 T') : '10 M'}
           </text>
         </svg>
 
-        {/* Center Readout Content - Sized and centered to NEVER collide with the gauge arc */}
-        <div className="absolute top-[32%] sm:top-[34%] inset-x-0 flex flex-col items-center justify-center text-center pointer-events-none px-2">
+        {/* Center Numeric Readout */}
+        <div className="absolute top-[33%] sm:top-[35%] inset-x-0 flex flex-col items-center justify-center text-center pointer-events-none px-2">
           <span
             dir="ltr"
-            className="text-xs xs:text-sm sm:text-xl lg:text-2xl font-black text-slate-900 dark:text-[#F3F5F4] tracking-tighter font-mono inline-block"
+            className="text-sm sm:text-xl lg:text-2xl font-bold text-[#18221D] dark:text-[#ECEFED] tracking-tight tabular-nums inline-block"
           >
             {formatReadout(displayValue)}
           </span>
-          <span className="text-[8px] sm:text-xs font-bold text-slate-400 dark:text-[#94A69E] uppercase tracking-wider mt-0.5">
+          <span className="text-[9px] sm:text-[11px] font-semibold text-[#7A847E] dark:text-[#7E8D85] uppercase tracking-widest mt-0.5">
             {unit}
           </span>
         </div>
       </div>
 
-      {/* Dynamic Percentage Pill - Dedicated row below the dial, 100% free of arc collision */}
-      <div className="my-1.5 sm:my-3 flex justify-center">
-        <div
-          className={`inline-flex items-center gap-1 sm:gap-1.5 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-black border shadow-2xs ${
-            isStock
-              ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60'
-              : 'bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 border-amber-200 dark:border-amber-800/60'
-          }`}
-        >
-          <span className="font-mono" dir="ltr">{currentPercentage}%</span>
-          <span className="text-[9px] sm:text-[10px] font-semibold text-slate-500 dark:text-slate-300">
+      {/* Subtle Percentage Status */}
+      <div className="my-2 sm:my-3 flex justify-center">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[10px] sm:text-[11px] font-semibold bg-[#F7F6F2] dark:bg-[#0D1613] border border-[#E6E2DA] dark:border-[#1F2E28] text-[#18221D] dark:text-[#ECEFED]">
+          <span className="tabular-nums text-[#143326] dark:text-[#C6A46C] font-bold" dir="ltr">
+            {currentPercentage}%
+          </span>
+          <span className="text-[#7A847E] dark:text-[#7E8D85] font-medium">
             {badgeLabel}
           </span>
         </div>
       </div>
 
-      {/* Sub-Metrics Footer Row - 1 col on mobile for zero wrapping, 2 cols on desktop */}
+      {/* Hairline Sub-Metrics Footer */}
       {secondaryMetrics && secondaryMetrics.length > 0 && (
-        <div className="pt-2 sm:pt-4 border-t border-slate-100 dark:border-[#C6A46C]/10 grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-3 text-xs">
+        <div className="pt-2.5 sm:pt-3.5 border-t border-[#E6E2DA] dark:border-[#1F2E28] grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 text-xs">
           {secondaryMetrics.map((m, idx) => (
             <div key={idx} className="space-y-0.5 min-w-0">
-              <span className="text-slate-400 dark:text-[#94A69E] block font-medium text-[10px] sm:text-xs leading-tight">{m.label}</span>
+              <span className="text-[#7A847E] dark:text-[#7E8D85] block font-medium text-[10px] sm:text-[11px] leading-tight">
+                {m.label}
+              </span>
               <span
                 dir="ltr"
-                className="text-slate-800 dark:text-[#F3F5F4] font-extrabold block font-mono text-[11px] sm:text-sm text-start inline-block"
+                className="text-[#18221D] dark:text-[#ECEFED] font-semibold block tabular-nums text-[11px] sm:text-xs text-start inline-block"
               >
                 {m.value}
               </span>

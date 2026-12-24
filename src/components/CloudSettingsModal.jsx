@@ -93,46 +93,44 @@ export default function CloudSettingsModal() {
 
   const statusBadge =
     syncStatus === 'synced' ? (
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50 px-3 py-1 rounded-full">
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 px-2.5 py-1 rounded-md">
         <CheckCircle2 className="w-3.5 h-3.5" />
         {c.statusSynced}
       </span>
     ) : syncStatus === 'syncing' ? (
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 px-3 py-1 rounded-full">
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/40 px-2.5 py-1 rounded-md">
         <RefreshCw className="w-3.5 h-3.5 animate-spin" />
         {c.statusSyncing}
       </span>
     ) : syncStatus === 'error' ? (
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 px-3 py-1 rounded-full">
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/40 px-2.5 py-1 rounded-md">
         <AlertCircle className="w-3.5 h-3.5" />
         {c.statusError}
       </span>
     ) : (
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 dark:text-[#94A69E] bg-slate-100 dark:bg-[#0E1B16] border border-slate-200 dark:border-[#C6A46C]/20 px-3 py-1 rounded-full">
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5B6660] dark:text-[#8E9C94] bg-[#F7F6F2] dark:bg-[#0D1613] border border-[#E6E2DA] dark:border-[#1F2E28] px-2.5 py-1 rounded-md">
         <Cloud className="w-3.5 h-3.5" />
         {c.statusUnconfigured}
       </span>
     );
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs p-4">
-      <div className="bg-white dark:bg-[#11211B] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 dark:border-[#C6A46C]/20 space-y-4">
-        <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 dark:border-[#C6A46C]/15">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#1B4332]/10 dark:bg-[#1B4332]/40 text-[#1B4332] dark:text-[#D4B47C] flex items-center justify-center shrink-0">
-              <Cloud className="w-5 h-5" />
-            </div>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+      <div className="bg-white dark:bg-[#111B17] rounded-xl max-w-lg w-full p-6 shadow-xl border border-[#E6E2DA] dark:border-[#1F2E28] space-y-4">
+        <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+          <div className="flex items-center gap-2.5">
+            <Cloud className="w-5 h-5 text-[#9E7D45] dark:text-[#C6A46C] shrink-0" strokeWidth={1.75} />
             <div>
-              <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-[#F3F5F4]">{c.title}</h3>
-              <p className="text-xs text-slate-500 dark:text-[#94A69E] mt-0.5">{c.subtitle}</p>
+              <h3 className="text-base font-bold text-[#18221D] dark:text-[#ECEFED]">{c.title}</h3>
+              <p className="text-xs text-[#7A847E] dark:text-[#7E8D85] mt-0.5">{c.subtitle}</p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setShowCloudModal(false)}
-            className="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-[#172D24] cursor-pointer"
+            className="p-1.5 rounded-lg text-[#7A847E] hover:bg-[#F7F6F2] dark:hover:bg-[#172520] cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4.5 h-4.5" strokeWidth={1.75} />
           </button>
         </div>
 
@@ -142,7 +140,7 @@ export default function CloudSettingsModal() {
             <button
               type="button"
               onClick={() => syncFromCloud()}
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1B4332] dark:text-[#D4B47C] hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#143326] dark:text-[#C6A46C] hover:underline cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               {c.syncNow}
@@ -151,15 +149,15 @@ export default function CloudSettingsModal() {
         </div>
 
         {syncError && (
-          <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/40 text-xs text-rose-700 dark:text-rose-300 font-medium break-words">
+          <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/40 text-xs text-rose-700 dark:text-rose-300 font-medium break-words">
             {syncError}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-[#F3F5F4] mb-1.5">
-              <Link2 className="w-3.5 h-3.5 text-[#B08D57]" />
+            <label className="flex items-center gap-1.5 text-xs font-semibold text-[#18221D] dark:text-[#ECEFED] mb-1.5">
+              <Link2 className="w-3.5 h-3.5 text-[#9E7D45]" />
               {c.urlLabel}
             </label>
             <input
@@ -168,13 +166,13 @@ export default function CloudSettingsModal() {
               dir="ltr"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 bg-white dark:bg-[#0D1A15] text-slate-900 dark:text-[#F3F5F4] font-mono text-xs focus:outline-none focus:ring-2 focus:ring-[#1B4332] dark:focus:ring-[#C6A46C]"
+              className="w-full h-10 px-3.5 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] bg-[#F7F6F2] dark:bg-[#0D1613] text-[#18221D] dark:text-[#ECEFED] font-mono text-xs focus:outline-none focus:border-[#143326] dark:focus:border-[#C6A46C]"
             />
           </div>
 
           <div>
-            <label className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-[#F3F5F4] mb-1.5">
-              <Lock className="w-3.5 h-3.5 text-[#B08D57]" />
+            <label className="flex items-center gap-1.5 text-xs font-semibold text-[#18221D] dark:text-[#ECEFED] mb-1.5">
+              <Lock className="w-3.5 h-3.5 text-[#9E7D45]" />
               {c.secretLabel}
             </label>
             <input
@@ -184,20 +182,20 @@ export default function CloudSettingsModal() {
               value={secret}
               onChange={(e) => setSecret(e.target.value)}
               placeholder={c.secretPlaceholder}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 bg-white dark:bg-[#0D1A15] text-slate-900 dark:text-[#F3F5F4] text-sm focus:outline-none focus:ring-2 focus:ring-[#1B4332] dark:focus:ring-[#C6A46C]"
+              className="w-full h-10 px-3.5 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] bg-[#F7F6F2] dark:bg-[#0D1613] text-[#18221D] dark:text-[#ECEFED] text-sm focus:outline-none focus:border-[#143326] dark:focus:border-[#C6A46C]"
             />
           </div>
 
-          <p className="text-[11px] text-slate-500 dark:text-[#94A69E] leading-relaxed bg-[#FAF8F3] dark:bg-[#0E1B16] border border-[#B08D57]/25 px-3 py-2 rounded-xl">
+          <p className="text-[11px] text-[#5B6660] dark:text-[#8E9C94] leading-relaxed bg-[#F7F6F2] dark:bg-[#0D1613] border border-[#E6E2DA] dark:border-[#1F2E28] px-3 py-2 rounded-lg">
             {c.securityNote}
           </p>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E6E2DA] dark:border-[#1F2E28]">
             {cloudConfig.secret ? (
               <button
                 type="button"
                 onClick={disconnectCloud}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-rose-200 dark:border-rose-800/40 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold cursor-pointer"
+                className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg border border-rose-200 dark:border-rose-800/40 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-xs font-semibold cursor-pointer"
               >
                 <Unplug className="w-3.5 h-3.5" />
                 {c.disconnect}
@@ -209,9 +207,9 @@ export default function CloudSettingsModal() {
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#143526] dark:bg-[#B08D57] dark:hover:bg-[#8E6F3E] disabled:opacity-60 text-white text-xs font-bold shadow-md cursor-pointer"
+              className="h-9 inline-flex items-center gap-2 px-5 rounded-lg bg-[#143326] hover:bg-[#0E241B] dark:bg-[#9E7D45] dark:hover:bg-[#7F6334] disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
             >
-              {busy ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Cloud className="w-4 h-4" />}
+              {busy ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Cloud className="w-3.5 h-3.5" />}
               {busy ? c.connecting : c.connect}
             </button>
           </div>

@@ -6,7 +6,7 @@ import {
   ArrowUpRight,
   ArrowDownLeft,
   X,
-  Check
+  Check,
 } from 'lucide-react';
 import { useERP } from '../context/ERPContext';
 import AnimatedGaugeCard from './AnimatedGaugeCard';
@@ -102,19 +102,23 @@ const DASH_COPY = {
   },
 };
 
+function formatNumericOnly(amount) {
+  const num = Math.round(Number(amount || 0));
+  const formatted = Math.abs(num).toLocaleString('fr-FR').replace(/\u202f/g, ' ');
+  return `\u200E${num < 0 ? '-' : ''}${formatted}`;
+}
+
 export default function Dashboard() {
   const { kpis, formatCurrency, formatWeight, t, lang, addBankTransaction } = useERP();
   const d = DASH_COPY[lang] || DASH_COPY.ar;
   const [isBankModalOpen, setIsBankModalOpen] = useState(false);
   const [txToast, setTxToast] = useState(false);
 
-  // Bank Form State
   const [txType, setTxType] = useState('deposit');
   const [txAmount, setTxAmount] = useState('');
   const [txDate, setTxDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [txRef, setTxRef] = useState('');
 
-  // Scroll count-up for Secondary Financial Pulse cards
   const [pisteurRef, pisteurAnimValue] = useScrollCountUp(kpis.netPisteurBalance);
   const [bankRef, bankAnimValue] = useScrollCountUp(kpis.netBankBalance);
 
@@ -129,84 +133,80 @@ export default function Dashboard() {
       reference: txRef || (txType === 'deposit' ? d.defaultDepositRef : d.defaultWithdrawalRef),
     });
 
-    setIsBankModalOpen(false);
     setTxAmount('');
     setTxRef('');
+    setIsBankModalOpen(false);
     setTxToast(true);
     setTimeout(() => setTxToast(false), 3000);
   };
 
   return (
-    <div className="space-y-7 max-w-7xl mx-auto animate-in fade-in duration-300 w-full">
+    <div className="space-y-6 max-w-6xl mx-auto w-full">
       {/* Success Toast */}
       {txToast && (
-        <div className="fixed bottom-6 start-6 z-50 flex items-center gap-3 bg-[#1B4332] dark:bg-[#11211B] text-white px-5 py-3 rounded-2xl shadow-xl dark:shadow-[0_10px_30px_rgba(0,0,0,0.5)] border border-[#B08D57]/40 dark:border-[#C6A46C]/40 animate-in slide-in-from-bottom-4 duration-300">
-          <Check className="w-5 h-5 text-[#B08D57] dark:text-[#D4B47C]" />
-          <span className="text-sm font-bold">{d.txSavedToast}</span>
+        <div className="fixed bottom-5 start-5 z-50 flex items-center gap-2.5 bg-[#143326] dark:bg-[#111B17] text-white px-4 py-2.5 rounded-lg shadow-lg border border-[#9E7D45]/40">
+          <Check className="w-4 h-4 text-[#C6A46C]" strokeWidth={2} />
+          <span className="text-xs font-semibold">{d.txSavedToast}</span>
         </div>
       )}
 
-      {/* New Bank Transaction Modal */}
+      {/* Bank Transaction Modal */}
       {isBankModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-[#11211B] rounded-3xl max-w-lg w-full p-5 sm:p-7 shadow-2xl dark:shadow-[0_10px_30px_rgba(0,0,0,0.5)] border border-slate-100 dark:border-[#C6A46C]/20 space-y-5 text-start">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#C6A46C]/15">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#1B4332]/10 dark:bg-[#1B4332]/40 text-[#1B4332] dark:text-[#D4B47C] flex items-center justify-center">
-                  <Building className="w-5 h-5" />
-                </div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+          <div className="bg-white dark:bg-[#111B17] rounded-xl max-w-lg w-full p-5 sm:p-6 shadow-xl border border-[#E6E2DA] dark:border-[#1F2E28] space-y-5 text-start">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+              <div className="flex items-center gap-2.5">
+                <Building className="w-4.5 h-4.5 text-[#9E7D45] dark:text-[#C6A46C]" strokeWidth={1.75} />
                 <div>
-                  <h3 className="text-lg font-black text-slate-900 dark:text-[#F3F5F4]">{t('newBankTxTitle')}</h3>
-                  <p className="text-xs text-slate-500 dark:text-[#94A69E] font-medium">COOP CA AÏDA DE MAN</p>
+                  <h3 className="text-base font-bold text-[#18221D] dark:text-[#ECEFED]">{t('newBankTxTitle')}</h3>
+                  <p className="text-[11px] text-[#7A847E] dark:text-[#7E8D85] font-medium">COOP CA AÏDA DE MAN</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsBankModalOpen(false)}
-                className="p-1.5 rounded-xl text-slate-400 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-[#172D24] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#7A847E] hover:text-[#18221D] dark:hover:text-[#ECEFED] hover:bg-[#F7F6F2] dark:hover:bg-[#172520] cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4.5 h-4.5" strokeWidth={1.75} />
               </button>
             </div>
 
             <form onSubmit={handleBankSubmit} className="space-y-4">
-              {/* Type selector */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-[#F3F5F4] mb-2">
+                <label className="block text-xs font-semibold text-[#18221D] dark:text-[#ECEFED] mb-1.5">
                   {t('txType')}
                 </label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2.5">
                   <button
                     type="button"
                     onClick={() => setTxType('deposit')}
-                    className={`py-2.5 px-4 rounded-xl text-xs font-black transition border flex items-center justify-center gap-2 cursor-pointer ${
+                    className={`h-9 px-3 rounded-lg text-xs font-semibold transition border flex items-center justify-center gap-1.5 cursor-pointer ${
                       txType === 'deposit'
-                        ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700 ring-1 ring-emerald-400'
-                        : 'bg-slate-50 dark:bg-[#0D1A15] text-slate-600 dark:text-[#94A69E] border-slate-200 dark:border-[#C6A46C]/20 hover:bg-slate-100 dark:hover:bg-[#172D24]'
+                        ? 'bg-[#143326] text-white border-[#143326] dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700'
+                        : 'bg-[#F7F6F2] dark:bg-[#0D1613] text-[#5B6660] dark:text-[#8E9C94] border-[#E6E2DA] dark:border-[#1F2E28] hover:bg-[#EFECE4] dark:hover:bg-[#172520]'
                     }`}
                   >
-                    <ArrowDownLeft className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                    <ArrowDownLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
                     {t('deposit')}
                   </button>
 
                   <button
                     type="button"
                     onClick={() => setTxType('withdrawal')}
-                    className={`py-2.5 px-4 rounded-xl text-xs font-black transition border flex items-center justify-center gap-2 cursor-pointer ${
+                    className={`h-9 px-3 rounded-lg text-xs font-semibold transition border flex items-center justify-center gap-1.5 cursor-pointer ${
                       txType === 'withdrawal'
-                        ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-700 ring-1 ring-amber-400'
-                        : 'bg-slate-50 dark:bg-[#0D1A15] text-slate-600 dark:text-[#94A69E] border-slate-200 dark:border-[#C6A46C]/20 hover:bg-slate-100 dark:hover:bg-[#172D24]'
+                        ? 'bg-[#9E7D45] text-white border-[#9E7D45] dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700'
+                        : 'bg-[#F7F6F2] dark:bg-[#0D1613] text-[#5B6660] dark:text-[#8E9C94] border-[#E6E2DA] dark:border-[#1F2E28] hover:bg-[#EFECE4] dark:hover:bg-[#172520]'
                     }`}
                   >
-                    <ArrowUpRight className="w-4 h-4 text-amber-700 dark:text-amber-400" />
+                    <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
                     {t('withdrawal')}
                   </button>
                 </div>
               </div>
 
-              {/* Amount */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-[#F3F5F4] mb-1.5">
+                <label className="block text-xs font-semibold text-[#18221D] dark:text-[#ECEFED] mb-1.5">
                   {t('txAmount')}
                 </label>
                 <input
@@ -217,13 +217,12 @@ export default function Dashboard() {
                   placeholder={d.amountPlaceholder}
                   value={txAmount}
                   onChange={(e) => setTxAmount(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 bg-white dark:bg-[#0D1A15] text-slate-900 dark:text-[#F3F5F4] placeholder-slate-400 dark:placeholder-[#647870] focus:outline-none focus:ring-2 focus:ring-[#1B4332] dark:focus:ring-[#C6A46C] font-mono text-base font-bold"
+                  className="w-full h-10 px-3.5 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] bg-[#F7F6F2] dark:bg-[#0D1613] text-[#18221D] dark:text-[#ECEFED] placeholder-[#8A948E] dark:placeholder-[#5D6B63] focus:outline-none focus:border-[#143326] dark:focus:border-[#C6A46C] tabular-nums text-sm font-semibold"
                 />
               </div>
 
-              {/* Date */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-[#F3F5F4] mb-1.5">
+                <label className="block text-xs font-semibold text-[#18221D] dark:text-[#ECEFED] mb-1.5">
                   {t('txDate')}
                 </label>
                 <input
@@ -231,13 +230,12 @@ export default function Dashboard() {
                   required
                   value={txDate}
                   onChange={(e) => setTxDate(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 bg-white dark:bg-[#0D1A15] text-slate-800 dark:text-[#F3F5F4] focus:outline-none focus:ring-2 focus:ring-[#1B4332] dark:focus:ring-[#C6A46C] text-sm font-semibold"
+                  className="w-full h-10 px-3.5 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] bg-[#F7F6F2] dark:bg-[#0D1613] text-[#18221D] dark:text-[#ECEFED] focus:outline-none focus:border-[#143326] dark:focus:border-[#C6A46C] text-sm font-medium"
                 />
               </div>
 
-              {/* Reference */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-[#F3F5F4] mb-1.5">
+                <label className="block text-xs font-semibold text-[#18221D] dark:text-[#ECEFED] mb-1.5">
                   {t('txRef')}
                 </label>
                 <input
@@ -245,21 +243,21 @@ export default function Dashboard() {
                   placeholder={d.refPlaceholder}
                   value={txRef}
                   onChange={(e) => setTxRef(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 bg-white dark:bg-[#0D1A15] text-slate-800 dark:text-[#F3F5F4] placeholder-slate-400 dark:placeholder-[#647870] focus:outline-none focus:ring-2 focus:ring-[#1B4332] dark:focus:ring-[#C6A46C] text-sm"
+                  className="w-full h-10 px-3.5 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] bg-[#F7F6F2] dark:bg-[#0D1613] text-[#18221D] dark:text-[#ECEFED] placeholder-[#8A948E] dark:placeholder-[#5D6B63] focus:outline-none focus:border-[#143326] dark:focus:border-[#C6A46C] text-sm"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-[#C6A46C]/15">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#E6E2DA] dark:border-[#1F2E28]">
                 <button
                   type="button"
                   onClick={() => setIsBankModalOpen(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 text-slate-700 dark:text-[#94A69E] hover:bg-slate-50 dark:hover:bg-[#172D24] font-semibold text-xs transition cursor-pointer"
+                  className="h-9 px-4 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] text-[#5B6660] dark:text-[#8E9C94] hover:bg-[#F7F6F2] dark:hover:bg-[#172520] font-semibold text-xs transition cursor-pointer"
                 >
                   {t('cancel')}
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#1B4332] hover:bg-[#143526] dark:bg-[#B08D57] dark:hover:bg-[#8E6F3E] text-white font-bold text-xs shadow-md shadow-[#1B4332]/20 dark:shadow-[#B08D57]/20 transition cursor-pointer"
+                  className="h-9 px-5 rounded-lg bg-[#143326] hover:bg-[#0E241B] dark:bg-[#9E7D45] dark:hover:bg-[#7F6334] text-white font-semibold text-xs transition cursor-pointer"
                 >
                   {t('saveTx')}
                 </button>
@@ -269,22 +267,21 @@ export default function Dashboard() {
         </div>
       )}
 
-      {/* 1. CENTER HERO SECTION: 2 LARGE ANIMATED RADIAL GAUGES (SIDE-BY-SIDE ON ALL SCREENS) */}
+      {/* 1. PERFORMANCE GAUGES */}
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#1B4332] dark:bg-emerald-400 shrink-0" />
-            <h2 className="text-xs sm:text-sm font-bold text-slate-500 dark:text-[#94A69E] uppercase tracking-wider leading-snug">
-              {d.gaugesHeading}
-            </h2>
-          </div>
-          <span className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-[#94A69E] bg-white dark:bg-[#11211B] border border-slate-200/80 dark:border-[#C6A46C]/20 px-2 sm:px-3 py-0.5 sm:py-1 rounded-xl shrink-0" dir="ltr">
+          <h2 className="text-xs font-semibold text-[#5B6660] dark:text-[#8E9C94] uppercase tracking-wider leading-snug">
+            {d.gaugesHeading}
+          </h2>
+          <span
+            dir="ltr"
+            className="text-[11px] font-semibold text-[#5B6660] dark:text-[#8E9C94] bg-white dark:bg-[#111B17] border border-[#E6E2DA] dark:border-[#1F2E28] px-2.5 py-0.5 rounded-md tabular-nums shrink-0"
+          >
             {formatWeight(kpis.warehouseCapacityKg)}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-6 lg:gap-7 items-stretch">
-          {/* Gauge 1: Current Warehouse Stock */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 items-stretch">
           <AnimatedGaugeCard
             variant="stock"
             targetValue={kpis.currentStockKg}
@@ -298,11 +295,10 @@ export default function Dashboard() {
             ]}
           />
 
-          {/* Gauge 2: Season Net Profit */}
           <AnimatedGaugeCard
             variant="profit"
             targetValue={kpis.seasonNetProfit}
-            maxValue={10000000} // Seasonal benchmark target 10M FCFA
+            maxValue={10000000}
             unit="FCFA"
             title={t('seasonProfitGauge')}
             subtitle={t('profitTarget10M')}
@@ -314,127 +310,126 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* 2. SECONDARY FINANCIAL PULSE ROW: 2 CLEAN EXECUTIVE CARDS */}
-      <section className="space-y-3 pt-2">
-        <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-[#B08D57] dark:bg-[#D4B47C]" />
-          <h2 className="text-xs sm:text-sm font-bold text-slate-500 dark:text-[#94A69E] uppercase tracking-wider leading-snug">
-            {d.pulseHeading}
-          </h2>
-        </div>
+      {/* 2. FINANCIAL PULSE */}
+      <section className="space-y-3">
+        <h2 className="text-xs font-semibold text-[#5B6660] dark:text-[#8E9C94] uppercase tracking-wider leading-snug">
+          {d.pulseHeading}
+        </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7 items-stretch">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 items-stretch">
           {/* Card 1: Pisteurs Field Liquidity */}
           <div
             ref={pisteurRef}
-            className="bg-white dark:bg-[#11211B] rounded-3xl p-6 sm:p-7 shadow-xs dark:shadow-[0_10px_30px_rgba(0,0,0,0.45)] border border-slate-200/90 dark:border-[#C6A46C]/15 hover:shadow-md dark:hover:border-[#C6A46C]/30 transition-all duration-300 flex flex-col justify-between"
+            className="bg-white dark:bg-[#111B17] rounded-xl p-5 sm:p-6 border border-[#E6E2DA] dark:border-[#1F2E28] shadow-[0_1px_2px_rgba(17,24,20,0.03)] flex flex-col justify-between"
           >
             <div>
-              <div className="flex items-start justify-between">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                    <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-[#F3F5F4] tracking-tight">
-                      {t('pisteursPulse')}
-                    </h3>
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-[#94A69E] font-medium ps-4.5 max-w-md">
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-0.5">
+                  <h3 className="text-sm sm:text-base font-bold text-[#18221D] dark:text-[#ECEFED] tracking-tight">
+                    {t('pisteursPulse')}
+                  </h3>
+                  <p className="text-xs text-[#7A847E] dark:text-[#7E8D85] font-medium max-w-md">
                     {t('pisteursPulseSub')}
                   </p>
                 </div>
-                <div className="w-11 h-11 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/40 text-amber-700 dark:text-amber-400 flex items-center justify-center shadow-xs">
-                  <UserCheck className="w-5 h-5" />
-                </div>
+                <UserCheck className="w-4.5 h-4.5 text-[#9E7D45] dark:text-[#C6A46C] shrink-0 mt-0.5" strokeWidth={1.65} />
               </div>
 
-              {/* Animated Big Number Readout */}
-              <div className="mt-6 mb-2">
-                <span dir="ltr" className="text-3xl sm:text-4xl font-black text-amber-800 dark:text-amber-300 font-mono tracking-tight block text-start">
-                  {formatCurrency(pisteurAnimValue)}
-                </span>
-                <span className="text-xs font-bold text-slate-500 dark:text-[#94A69E] block mt-1">
+              {/* Bank-grade Value + Separated Unit */}
+              <div className="mt-5 mb-1">
+                <div className="flex items-baseline gap-1.5 flex-wrap" dir="ltr">
+                  <span className="text-2xl sm:text-3xl font-bold text-[#18221D] dark:text-[#ECEFED] tabular-nums tracking-tight">
+                    {formatNumericOnly(pisteurAnimValue)}
+                  </span>
+                  <span className="text-xs font-semibold text-[#9E7D45] dark:text-[#C6A46C] uppercase tracking-wider">
+                    FCFA
+                  </span>
+                </div>
+                <span className="text-xs font-medium text-[#7A847E] dark:text-[#7E8D85] block mt-1">
                   {kpis.pisteursCount} {t('activePisteursInField')}
                 </span>
               </div>
             </div>
 
-            {/* Sub-bar comparison */}
-            <div className="pt-5 mt-4 border-t border-slate-100 dark:border-[#C6A46C]/10 grid grid-cols-2 gap-4 text-xs">
-              <div className="space-y-1">
-                <span className="text-slate-400 dark:text-[#94A69E] block font-medium">{t('kpiPisteurAdvances')}</span>
-                <span dir="ltr" className="text-slate-800 dark:text-[#F3F5F4] font-black block font-mono text-sm text-start">
+            <div className="pt-4 mt-4 border-t border-[#E6E2DA] dark:border-[#1F2E28] grid grid-cols-2 gap-4 text-xs">
+              <div className="space-y-0.5">
+                <span className="text-[#7A847E] dark:text-[#7E8D85] block font-medium">{t('kpiPisteurAdvances')}</span>
+                <span dir="ltr" className="text-[#18221D] dark:text-[#ECEFED] font-semibold block tabular-nums text-sm text-start">
                   {formatCurrency(kpis.totalPisteurAdvances)}
                 </span>
               </div>
-              <div className="space-y-1">
-                <span className="text-slate-400 dark:text-[#94A69E] block font-medium">{d.deliveredValue}</span>
-                <span dir="ltr" className="text-emerald-700 dark:text-emerald-400 font-black block font-mono text-sm text-start">
+              <div className="space-y-0.5">
+                <span className="text-[#7A847E] dark:text-[#7E8D85] block font-medium">{d.deliveredValue}</span>
+                <span dir="ltr" className="text-emerald-700 dark:text-emerald-400 font-semibold block tabular-nums text-sm text-start">
                   {formatCurrency(kpis.totalPisteurDeliveredValue)}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Card 2: Bank Flow & Cash Position with Add Tx Action */}
+          {/* Card 2: Bank Flow & Cash Position */}
           <div
             ref={bankRef}
-            className="bg-white dark:bg-[#11211B] rounded-3xl p-6 sm:p-7 shadow-xs dark:shadow-[0_10px_30px_rgba(0,0,0,0.45)] border border-slate-200/90 dark:border-[#C6A46C]/15 hover:shadow-md dark:hover:border-[#C6A46C]/30 transition-all duration-300 flex flex-col justify-between"
+            className="bg-white dark:bg-[#111B17] rounded-xl p-5 sm:p-6 border border-[#E6E2DA] dark:border-[#1F2E28] shadow-[0_1px_2px_rgba(17,24,20,0.03)] flex flex-col justify-between"
           >
             <div>
-              <div className="flex items-start justify-between">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
-                    <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-[#F3F5F4] tracking-tight">
-                      {t('bankFlow')}
-                    </h3>
-                  </div>
-                  <p className="text-xs text-slate-500 dark:text-[#94A69E] font-medium ps-4.5 max-w-md">
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-0.5">
+                  <h3 className="text-sm sm:text-base font-bold text-[#18221D] dark:text-[#ECEFED] tracking-tight">
+                    {t('bankFlow')}
+                  </h3>
+                  <p className="text-xs text-[#7A847E] dark:text-[#7E8D85] font-medium max-w-md">
                     {t('bankFlowSub')}
                   </p>
                 </div>
 
-                {/* Subtle Add Bank Transaction Button */}
                 <button
                   type="button"
                   onClick={() => setIsBankModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1B4332]/10 dark:bg-[#1B4332]/30 hover:bg-[#1B4332] dark:hover:bg-[#1B4332] text-[#1B4332] dark:text-[#D4B47C] hover:text-white border border-[#1B4332]/20 dark:border-[#C6A46C]/30 text-xs font-black transition-all shadow-2xs group cursor-pointer"
+                  className="h-8 inline-flex items-center gap-1.5 px-3 rounded-lg bg-[#143326] hover:bg-[#0E241B] dark:bg-[#1B2D25] dark:hover:bg-[#23392F] text-white dark:text-[#ECEFED] border border-transparent dark:border-[#2C443A] text-xs font-semibold transition cursor-pointer shrink-0"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5" strokeWidth={2} />
                   <span>{t('addBankTx')}</span>
                 </button>
               </div>
 
-              {/* Animated Net Bank Flow Readout */}
-              <div className="mt-6 mb-2">
-                <span dir="ltr" className={`text-3xl sm:text-4xl font-black font-mono tracking-tight block text-start ${
-                  bankAnimValue >= 0 ? 'text-[#1B4332] dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
-                }`}>
-                  {formatCurrency(bankAnimValue)}
-                </span>
-                <span className="text-xs font-bold text-slate-500 dark:text-[#94A69E] block mt-1">
+              <div className="mt-5 mb-1">
+                <div className="flex items-baseline gap-1.5 flex-wrap" dir="ltr">
+                  <span
+                    className={`text-2xl sm:text-3xl font-bold tabular-nums tracking-tight ${
+                      bankAnimValue >= 0
+                        ? 'text-[#143326] dark:text-emerald-400'
+                        : 'text-rose-700 dark:text-rose-400'
+                    }`}
+                  >
+                    {formatNumericOnly(bankAnimValue)}
+                  </span>
+                  <span className="text-xs font-semibold text-[#7A847E] dark:text-[#7E8D85] uppercase tracking-wider">
+                    FCFA
+                  </span>
+                </div>
+                <span className="text-xs font-medium text-[#7A847E] dark:text-[#7E8D85] block mt-1">
                   {t('netBankPosition')} {d.bankFormula}
                 </span>
               </div>
             </div>
 
-            {/* Sub-bar comparison */}
-            <div className="pt-5 mt-4 border-t border-slate-100 dark:border-[#C6A46C]/10 grid grid-cols-2 gap-4 text-xs">
-              <div className="space-y-1">
-                <span className="text-slate-400 dark:text-[#94A69E] block font-medium flex items-center gap-1">
-                  <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <div className="pt-4 mt-4 border-t border-[#E6E2DA] dark:border-[#1F2E28] grid grid-cols-2 gap-4 text-xs">
+              <div className="space-y-0.5">
+                <span className="text-[#7A847E] dark:text-[#7E8D85] font-medium flex items-center gap-1">
+                  <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" strokeWidth={1.75} />
                   {t('totalDeposits')}
                 </span>
-                <span dir="ltr" className="text-emerald-700 dark:text-emerald-400 font-black block font-mono text-sm text-start">
+                <span dir="ltr" className="text-emerald-700 dark:text-emerald-400 font-semibold block tabular-nums text-sm text-start">
                   {formatCurrency(kpis.totalBankDeposits)}
                 </span>
               </div>
-              <div className="space-y-1">
-                <span className="text-slate-400 dark:text-[#94A69E] block font-medium flex items-center gap-1">
-                  <ArrowUpRight className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+              <div className="space-y-0.5">
+                <span className="text-[#7A847E] dark:text-[#7E8D85] font-medium flex items-center gap-1">
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#5B6660] dark:text-[#8E9C94]" strokeWidth={1.75} />
                   {t('totalWithdrawals')}
                 </span>
-                <span dir="ltr" className="text-slate-800 dark:text-[#F3F5F4] font-black block font-mono text-sm text-start">
+                <span dir="ltr" className="text-[#18221D] dark:text-[#ECEFED] font-semibold block tabular-nums text-sm text-start">
                   {formatCurrency(kpis.totalBankWithdrawals)}
                 </span>
               </div>

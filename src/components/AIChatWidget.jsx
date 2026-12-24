@@ -126,7 +126,6 @@ export default function AIChatWidget() {
       return;
     }
 
-    // Preserve any text already typed before starting voice input
     prefixTextRef.current = input.trim();
     finalTranscriptRef.current = '';
     shouldListenRef.current = true;
@@ -167,7 +166,6 @@ export default function AIChatWidget() {
           setVoiceError(c.voiceDenied);
           stopVoiceRecording();
         }
-        // For 'no-speech' or transient 'network', keep shouldListenRef = true so onend restarts seamlessly
       };
 
       recognition.onend = () => {
@@ -273,39 +271,35 @@ export default function AIChatWidget() {
 
   return (
     <div className="print:hidden">
-      {/* Floating Trigger Button */}
+      {/* Architectural Floating Trigger */}
       {!open && (
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label={c.title}
-          className={`fixed bottom-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#1B4332] hover:bg-[#143526] dark:bg-[#B08D57] dark:hover:bg-[#8E6F3E] text-white font-bold text-sm shadow-xl shadow-black/25 ring-2 ring-[#C6A46C]/50 transition-all hover:scale-105 cursor-pointer ${
+          className={`fixed bottom-5 z-40 h-10 inline-flex items-center gap-2 px-4 rounded-xl bg-[#143326] hover:bg-[#0E241B] dark:bg-[#9E7D45] dark:hover:bg-[#7F6334] text-white font-semibold text-xs shadow-lg border border-white/10 transition cursor-pointer ${
             isRtl ? 'left-5' : 'right-5'
           }`}
         >
-          <Sparkles className="w-4.5 h-4.5 text-[#F3D8A8] dark:text-white" />
+          <Sparkles className="w-4 h-4 text-[#E6CFA3] dark:text-white" strokeWidth={1.75} />
           <span className="hidden sm:inline">{c.title}</span>
         </button>
       )}
 
-      {/* Chat Drawer / Card */}
+      {/* Architectural Chat Drawer */}
       {open && (
         <div
-          className={`fixed bottom-4 z-50 w-[calc(100vw-2rem)] sm:w-96 h-[72vh] max-h-[560px] flex flex-col bg-white dark:bg-[#11211B] rounded-3xl shadow-2xl dark:shadow-[0_18px_45px_rgba(0,0,0,0.6)] border border-slate-200 dark:border-[#C6A46C]/25 overflow-hidden ${
+          className={`fixed bottom-4 z-50 w-[calc(100vw-2rem)] sm:w-96 h-[72vh] max-h-[560px] flex flex-col bg-white dark:bg-[#111B17] rounded-xl shadow-2xl border border-[#E6E2DA] dark:border-[#1F2E28] overflow-hidden ${
             isRtl ? 'left-4' : 'right-4'
           }`}
         >
           {/* Header */}
-          <div className="px-4 py-3 bg-[#1B4332] dark:bg-[#0E1B16] border-b border-emerald-800/40 dark:border-[#C6A46C]/20 flex items-center justify-between text-white shrink-0">
+          <div className="px-4 py-3 bg-[#143326] dark:bg-[#0E1714] border-b border-white/10 dark:border-[#1F2E28] flex items-center justify-between text-white shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-2xl bg-[#B08D57]/25 border border-[#C6A46C]/40 flex items-center justify-center shrink-0">
-                <Sparkles className="w-4.5 h-4.5 text-[#F3D8A8]" />
-              </div>
+              <Sparkles className="w-4 h-4 text-[#C6A46C] shrink-0" strokeWidth={1.75} />
               <div className="min-w-0 leading-tight">
-                <h3 className="text-sm font-black truncate">{c.title}</h3>
-                <p className="text-[10px] text-emerald-200/80 dark:text-[#94A69E] truncate">
-                  {c.subtitle}
-                </p>
+                <h3 className="text-sm font-bold truncate">{c.title}</h3>
+                <p className="text-[10px] text-white/65 truncate">{c.subtitle}</p>
               </div>
             </div>
             <button
@@ -314,22 +308,21 @@ export default function AIChatWidget() {
                 stopVoiceRecording();
                 setOpen(false);
               }}
-              className="p-1.5 rounded-xl text-emerald-200 hover:text-white hover:bg-emerald-900/60 cursor-pointer"
+              className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 cursor-pointer"
               aria-label="Close"
             >
-              <X className="w-4.5 h-4.5" />
+              <X className="w-4 h-4" strokeWidth={1.75} />
             </button>
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FAF8F3] dark:bg-[#0A1410]">
-            {/* Welcome Bubble */}
-            <div className="bg-white dark:bg-[#11211B] border border-slate-200/80 dark:border-[#C6A46C]/15 rounded-2xl p-3 text-xs leading-relaxed text-slate-700 dark:text-[#F3F5F4] shadow-2xs">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F7F6F2] dark:bg-[#0B1210]">
+            <div className="bg-white dark:bg-[#111B17] border border-[#E6E2DA] dark:border-[#1F2E28] rounded-lg p-3 text-xs leading-relaxed text-[#5B6660] dark:text-[#A4B2AA]">
               {c.welcome}
             </div>
 
             {syncStatus === 'unconfigured' && (
-              <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 rounded-2xl p-3 space-y-2 text-xs text-amber-900 dark:text-amber-200">
+              <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40 rounded-lg p-3 space-y-2 text-xs text-amber-900 dark:text-amber-200">
                 <p>{c.needConnect}</p>
                 <button
                   type="button"
@@ -338,7 +331,7 @@ export default function AIChatWidget() {
                     setOpen(false);
                     setShowCloudModal(true);
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#1B4332] text-white font-bold text-[11px] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#143326] text-white font-semibold text-[11px] cursor-pointer"
                 >
                   <Cloud className="w-3.5 h-3.5" />
                   {c.connectBtn}
@@ -353,7 +346,7 @@ export default function AIChatWidget() {
                     key={s}
                     type="button"
                     onClick={() => sendQuestion(s)}
-                    className="text-[11px] font-semibold px-3 py-1.5 rounded-full bg-white dark:bg-[#11211B] border border-[#B08D57]/35 text-[#1B4332] dark:text-[#D4B47C] hover:bg-[#1B4332] hover:text-white dark:hover:bg-[#B08D57] dark:hover:text-white transition cursor-pointer"
+                    className="text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-white dark:bg-[#111B17] border border-[#E6E2DA] dark:border-[#1F2E28] text-[#143326] dark:text-[#C6A46C] hover:border-[#9E7D45] transition cursor-pointer"
                   >
                     {s}
                   </button>
@@ -367,32 +360,31 @@ export default function AIChatWidget() {
                 className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
+                  className={`max-w-[88%] rounded-lg px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
                     m.role === 'user'
-                      ? 'bg-[#1B4332] dark:bg-[#B08D57] text-white font-medium'
+                      ? 'bg-[#143326] dark:bg-[#9E7D45] text-white font-medium'
                       : m.role === 'error' || m.role === 'system'
-                      ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/40'
-                      : 'bg-white dark:bg-[#11211B] text-slate-800 dark:text-[#F3F5F4] border border-slate-200/80 dark:border-[#C6A46C]/15 shadow-2xs'
+                      ? 'bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/40'
+                      : 'bg-white dark:bg-[#111B17] text-[#18221D] dark:text-[#ECEFED] border border-[#E6E2DA] dark:border-[#1F2E28]'
                   }`}
                 >
                   {m.text}
                 </div>
 
-                {/* Copy Action Under Assistant Messages */}
                 {m.role === 'assistant' && (
                   <button
                     type="button"
                     onClick={() => handleCopy(m.id, m.text)}
-                    className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold text-slate-500 dark:text-[#94A69E] hover:text-[#1B4332] dark:hover:text-[#D4B47C] hover:bg-slate-200/60 dark:hover:bg-[#172D24] transition cursor-pointer"
+                    className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold text-[#7A847E] dark:text-[#7E8D85] hover:text-[#143326] dark:hover:text-[#C6A46C] hover:bg-[#EFECE4] dark:hover:bg-[#172520] transition cursor-pointer"
                   >
                     {copiedId === m.id ? (
                       <>
-                        <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                        <span className="text-emerald-600 dark:text-emerald-400">{c.copied}</span>
+                        <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />
+                        <span className="text-emerald-700 dark:text-emerald-400">{c.copied}</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-3 h-3" />
+                        <Copy className="w-3 h-3" strokeWidth={1.75} />
                         <span>{c.copy}</span>
                       </>
                     )}
@@ -403,8 +395,8 @@ export default function AIChatWidget() {
 
             {loading && (
               <div className="flex justify-start">
-                <div className="inline-flex items-center gap-2 bg-white dark:bg-[#11211B] border border-slate-200/80 dark:border-[#C6A46C]/15 rounded-2xl px-3.5 py-2.5 text-xs text-slate-500 dark:text-[#94A69E]">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#B08D57]" />
+                <div className="inline-flex items-center gap-2 bg-white dark:bg-[#111B17] border border-[#E6E2DA] dark:border-[#1F2E28] rounded-lg px-3.5 py-2.5 text-xs text-[#7A847E]">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#9E7D45]" />
                   <span>...</span>
                 </div>
               </div>
@@ -412,13 +404,12 @@ export default function AIChatWidget() {
             <div ref={endRef} />
           </div>
 
-          {/* Listening / Error Status Strip */}
           {(isListening || voiceError) && (
             <div
               className={`px-3.5 py-1.5 text-[11px] font-semibold flex items-center gap-2 border-t shrink-0 ${
                 voiceError
-                  ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/40'
-                  : 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/40'
+                  ? 'bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/40'
+                  : 'bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/40'
               }`}
             >
               {isListening && (
@@ -431,26 +422,30 @@ export default function AIChatWidget() {
             </div>
           )}
 
-          {/* Input Bar with Voice Button */}
+          {/* Input Bar */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               sendQuestion();
             }}
-            className="p-3 bg-white dark:bg-[#11211B] border-t border-slate-100 dark:border-[#C6A46C]/15 flex items-end gap-2 shrink-0"
+            className="p-2.5 bg-white dark:bg-[#111B17] border-t border-[#E6E2DA] dark:border-[#1F2E28] flex items-end gap-2 shrink-0"
           >
             <button
               type="button"
               onClick={toggleVoice}
               title={isListening ? c.stopVoice : c.startVoice}
               aria-label={isListening ? c.stopVoice : c.startVoice}
-              className={`p-2.5 rounded-xl border transition cursor-pointer shrink-0 flex items-center justify-center ${
+              className={`w-9 h-9 rounded-lg border transition cursor-pointer shrink-0 flex items-center justify-center ${
                 isListening
-                  ? 'bg-red-600 hover:bg-red-700 text-white border-red-600 shadow-md shadow-red-600/30 animate-pulse'
-                  : 'bg-[#FAF8F3] dark:bg-[#0D1A15] hover:bg-slate-100 dark:hover:bg-[#172D24] text-[#1B4332] dark:text-[#D4B47C] border-slate-200 dark:border-[#C6A46C]/20'
+                  ? 'bg-red-600 hover:bg-red-700 text-white border-red-600 animate-pulse'
+                  : 'bg-[#F7F6F2] dark:bg-[#0D1613] hover:bg-[#EFECE4] dark:hover:bg-[#172520] text-[#143326] dark:text-[#C6A46C] border-[#E6E2DA] dark:border-[#1F2E28]'
               }`}
             >
-              {isListening ? <Square className="w-4 h-4 fill-current" /> : <Mic className="w-4 h-4" />}
+              {isListening ? (
+                <Square className="w-3.5 h-3.5 fill-current" />
+              ) : (
+                <Mic className="w-4 h-4" strokeWidth={1.75} />
+              )}
             </button>
 
             <textarea
@@ -465,16 +460,16 @@ export default function AIChatWidget() {
                 }
               }}
               placeholder={c.placeholder}
-              className="flex-1 min-w-0 max-h-32 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 bg-[#FAF8F3] dark:bg-[#0D1A15] text-slate-900 dark:text-[#F3F5F4] placeholder-slate-400 dark:placeholder-[#647870] text-xs leading-relaxed resize-none overflow-y-auto focus:outline-none focus:ring-2 focus:ring-[#1B4332] dark:focus:ring-[#C6A46C]"
+              className="flex-1 min-w-0 max-h-32 px-3 py-2 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] bg-[#F7F6F2] dark:bg-[#0D1613] text-[#18221D] dark:text-[#ECEFED] placeholder-[#8A948E] dark:placeholder-[#5D6B63] text-xs leading-relaxed resize-none overflow-y-auto focus:outline-none focus:border-[#143326] dark:focus:border-[#C6A46C]"
             />
 
             <button
               type="submit"
               disabled={loading || !input.trim()}
-              className="p-2.5 rounded-xl bg-[#1B4332] hover:bg-[#143526] dark:bg-[#B08D57] dark:hover:bg-[#8E6F3E] disabled:opacity-50 text-white transition cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-lg bg-[#143326] hover:bg-[#0E241B] dark:bg-[#9E7D45] dark:hover:bg-[#7F6334] disabled:opacity-45 text-white transition cursor-pointer shrink-0 flex items-center justify-center"
               aria-label="Send"
             >
-              <Send className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
+              <Send className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} strokeWidth={1.75} />
             </button>
           </form>
         </div>

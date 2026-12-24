@@ -146,21 +146,18 @@ export default function SeasonSummary() {
 
   const [toast, setToast] = useState(false);
 
-  // Settings modal
   const [showSettings, setShowSettings] = useState(false);
   const [capInput, setCapInput] = useState(String(openingCapital));
   const [whInput, setWhInput] = useState(String(warehouseCapacityKg));
 
-  // Owner withdrawal modal
   const [showOwnModal, setShowOwnModal] = useState(false);
-  const [ownDate, setOwnDate] = useState(new Date().toISOString().split('T')[0]);
+  const [ownDate, setOwnDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [ownAmount, setOwnAmount] = useState('');
   const [ownNote, setOwnNote] = useState('');
 
-  // Bank modal
   const [showBankModal, setShowBankModal] = useState(false);
   const [bnkType, setBnkType] = useState('deposit');
-  const [bnkDate, setBnkDate] = useState(new Date().toISOString().split('T')[0]);
+  const [bnkDate, setBnkDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [bnkAmount, setBnkAmount] = useState('');
   const [bnkRef, setBnkRef] = useState('');
 
@@ -200,22 +197,24 @@ export default function SeasonSummary() {
   };
 
   const inputClass =
-    'w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 bg-white dark:bg-[#0D1A15] text-slate-900 dark:text-[#F3F5F4] focus:outline-none focus:ring-2 focus:ring-[#1B4332] dark:focus:ring-[#C6A46C] text-sm';
+    'w-full h-10 px-3.5 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] bg-[#F7F6F2] dark:bg-[#0D1613] text-[#18221D] dark:text-[#ECEFED] focus:outline-none focus:border-[#143326] dark:focus:border-[#C6A46C] text-sm';
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-in fade-in duration-300">
+    <div className="space-y-5 max-w-6xl mx-auto">
       {toast && (
-        <div className="fixed bottom-6 start-6 z-50 flex items-center gap-2.5 bg-[#1B4332] dark:bg-[#11211B] text-white px-5 py-3 rounded-2xl shadow-xl border border-[#B08D57]/40 print:hidden">
-          <Check className="w-4 h-4 text-[#D4B47C]" />
-          <span className="text-sm font-bold">{c.toastSaved}</span>
+        <div className="fixed bottom-5 start-5 z-50 flex items-center gap-2.5 bg-[#143326] dark:bg-[#111B17] text-white px-4 py-2.5 rounded-lg shadow-lg border border-[#9E7D45]/40 print:hidden">
+          <Check className="w-4 h-4 text-[#C6A46C]" strokeWidth={2} />
+          <span className="text-xs font-semibold">{c.toastSaved}</span>
         </div>
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 print:hidden">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-[#1B4332] dark:text-[#D4B47C]">{c.title}</h2>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-[#94A69E] mt-1">{c.subtitle}</p>
+          <h2 className="text-lg sm:text-xl font-bold text-[#143326] dark:text-[#ECEFED] tracking-tight">
+            {c.title}
+          </h2>
+          <p className="text-xs text-[#5B6660] dark:text-[#8E9C94] mt-0.5">{c.subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -225,162 +224,164 @@ export default function SeasonSummary() {
               setWhInput(String(warehouseCapacityKg));
               setShowSettings(true);
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-[#C6A46C]/25 bg-white dark:bg-[#11211B] text-slate-700 dark:text-[#F3F5F4] text-xs sm:text-sm font-bold cursor-pointer hover:bg-slate-50 dark:hover:bg-[#172D24]"
+            className="h-9 inline-flex items-center gap-1.5 px-3.5 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] bg-white dark:bg-[#111B17] text-[#18221D] dark:text-[#ECEFED] text-xs font-semibold cursor-pointer hover:bg-[#FAF9F6] dark:hover:bg-[#172520]"
           >
-            <Settings className="w-4 h-4 text-[#B08D57]" />
+            <Settings className="w-3.5 h-3.5 text-[#9E7D45]" strokeWidth={1.75} />
             {c.settings}
           </button>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-[#1B4332] hover:bg-[#143526] dark:bg-[#B08D57] dark:hover:bg-[#8E6F3E] text-white text-xs sm:text-sm font-bold shadow-md cursor-pointer"
+            className="h-9 inline-flex items-center gap-1.5 px-4 rounded-lg bg-[#143326] hover:bg-[#0E241B] dark:bg-[#9E7D45] dark:hover:bg-[#7F6334] text-white text-xs font-semibold cursor-pointer"
           >
-            <Printer className="w-4 h-4" />
+            <Printer className="w-3.5 h-3.5" strokeWidth={1.75} />
             {c.print}
           </button>
         </div>
       </div>
 
-      {/* P&L and Treasury */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-[#11211B] p-6 sm:p-7 rounded-3xl border border-slate-200/90 dark:border-[#C6A46C]/15 shadow-xs space-y-3 text-sm">
-          <h3 className="text-lg font-black text-[#1B4332] dark:text-[#D4B47C] pb-3 border-b border-slate-100 dark:border-[#C6A46C]/15">
+      {/* Financial Statements */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Profit & Loss Statement */}
+        <div className="bg-white dark:bg-[#111B17] p-5 sm:p-6 rounded-xl border border-[#E6E2DA] dark:border-[#1F2E28] shadow-[0_1px_2px_rgba(17,24,20,0.03)] space-y-2.5 text-xs sm:text-sm">
+          <h3 className="text-sm sm:text-base font-bold text-[#143326] dark:text-[#ECEFED] pb-3 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
             {c.pnlTitle}
           </h3>
-          <div className="flex justify-between py-2 border-b border-slate-100 dark:border-[#C6A46C]/10">
-            <span className="font-semibold text-slate-700 dark:text-slate-200">{c.grossRevenue}</span>
-            <span dir="ltr" className="font-mono font-bold text-slate-900 dark:text-[#F3F5F4]">
+          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.grossRevenue}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED]">
               {formatCurrency(kpis.totalShipmentsGrossRevenue)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-slate-100 dark:border-[#C6A46C]/10 text-blue-800 dark:text-blue-400">
-            <span className="font-semibold">{c.purchaseCost}</span>
-            <span dir="ltr" className="font-mono font-bold">
+          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.purchaseCost}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED]">
               {formatCurrency(kpis.totalShipmentsPurchaseCost)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-slate-100 dark:border-[#C6A46C]/10 text-rose-700 dark:text-rose-400">
-            <span className="font-semibold">{c.transportCost}</span>
-            <span dir="ltr" className="font-mono font-bold">
+          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.transportCost}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-rose-600 dark:text-rose-400">
               {formatCurrency(kpis.totalShipmentsTransportCost)}
             </span>
           </div>
-          <div className="flex justify-between py-2.5 bg-emerald-50 dark:bg-emerald-950/40 px-3 rounded-2xl border border-emerald-200 dark:border-emerald-800/40 text-emerald-950 dark:text-emerald-300 font-extrabold">
+          <div className="flex justify-between py-2.5 bg-[#F7F6F2] dark:bg-[#0D1613] px-3 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] text-[#143326] dark:text-emerald-400 font-bold">
             <span>{c.grossMargin}</span>
-            <span dir="ltr" className="font-mono text-base">
+            <span dir="ltr" className="tabular-nums">
               {formatCurrency(kpis.totalShipmentsNetProfit)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-slate-100 dark:border-[#C6A46C]/10 text-amber-700 dark:text-amber-400">
-            <span className="font-semibold">{c.operatingExpenses}</span>
-            <span dir="ltr" className="font-mono font-bold">
+          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.operatingExpenses}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#9E7D45] dark:text-[#C6A46C]">
               {formatCurrency(kpis.totalOperatingExpenses)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-slate-100 dark:border-[#C6A46C]/10 text-amber-700 dark:text-amber-400">
-            <span className="font-semibold">{c.paidSalaries}</span>
-            <span dir="ltr" className="font-mono font-bold">
+          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.paidSalaries}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#9E7D45] dark:text-[#C6A46C]">
               {formatCurrency(kpis.totalPaidSalaries)}
             </span>
           </div>
-          <div className="flex justify-between py-3.5 bg-[#1B4332] dark:bg-[#143526] text-white px-4 rounded-2xl font-black shadow-md border border-emerald-800/40 dark:border-[#C6A46C]/30">
+          <div className="flex justify-between items-center py-3 bg-[#143326] dark:bg-[#0E241B] text-white px-4 rounded-lg font-bold border border-[#143326] dark:border-[#243B31]">
             <span>{c.netProfit}</span>
-            <span dir="ltr" className="font-mono text-xl text-[#FAF8F3] dark:text-[#D4B47C]">
+            <span dir="ltr" className="tabular-nums text-base sm:text-lg text-[#E6CFA3]">
               {formatCurrency(kpis.seasonNetProfit)}
             </span>
           </div>
         </div>
 
-        <div className="bg-white dark:bg-[#11211B] p-6 sm:p-7 rounded-3xl border border-slate-200/90 dark:border-[#C6A46C]/15 shadow-xs space-y-3 text-sm">
-          <h3 className="text-lg font-black text-[#1B4332] dark:text-[#D4B47C] pb-3 border-b border-slate-100 dark:border-[#C6A46C]/15">
+        {/* Treasury & Bank */}
+        <div className="bg-white dark:bg-[#111B17] p-5 sm:p-6 rounded-xl border border-[#E6E2DA] dark:border-[#1F2E28] shadow-[0_1px_2px_rgba(17,24,20,0.03)] space-y-2.5 text-xs sm:text-sm">
+          <h3 className="text-sm sm:text-base font-bold text-[#143326] dark:text-[#ECEFED] pb-3 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
             {c.treasuryTitle}
           </h3>
-          <div className="flex justify-between py-2 border-b border-slate-100 dark:border-[#C6A46C]/10">
-            <span className="font-semibold text-slate-700 dark:text-slate-200">{c.openingCapital}</span>
-            <span dir="ltr" className="font-mono font-bold text-slate-900 dark:text-[#F3F5F4]">
+          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.openingCapital}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED]">
               {formatCurrency(openingCapital)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-slate-100 dark:border-[#C6A46C]/10 text-emerald-800 dark:text-emerald-400">
-            <span className="font-semibold">{c.bankDeposits}</span>
-            <span dir="ltr" className="font-mono font-bold">
+          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.bankDeposits}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
               {formatCurrency(kpis.totalBankDeposits)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-slate-100 dark:border-[#C6A46C]/10 text-blue-800 dark:text-blue-400">
-            <span className="font-semibold">{c.bankWithdrawals}</span>
-            <span dir="ltr" className="font-mono font-bold">
+          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.bankWithdrawals}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED]">
               {formatCurrency(kpis.totalBankWithdrawals)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-slate-100 dark:border-[#C6A46C]/10 text-amber-800 dark:text-amber-400">
-            <span className="font-semibold">{c.pisteurBalance}</span>
-            <span dir="ltr" className="font-mono font-bold">
+          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.pisteurBalance}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#9E7D45] dark:text-[#C6A46C]">
               {formatCurrency(kpis.netPisteurBalance)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-slate-100 dark:border-[#C6A46C]/10 text-rose-800 dark:text-rose-400">
-            <span className="font-semibold">{c.farmerPayables}</span>
-            <span dir="ltr" className="font-mono font-bold">
+          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.farmerPayables}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-rose-600 dark:text-rose-400">
               {formatCurrency(kpis.farmerPayables)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-slate-100 dark:border-[#C6A46C]/10 text-purple-800 dark:text-purple-400">
-            <span className="font-semibold">{c.ownerWithdrawals}</span>
-            <span dir="ltr" className="font-mono font-bold">
+          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.ownerWithdrawals}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED]">
               {formatCurrency(kpis.totalOwnerWithdrawals)}
             </span>
           </div>
-          <div className="flex justify-between py-3.5 bg-gradient-to-l from-[#B08D57] to-[#8E6F3E] dark:from-[#9C7942] dark:to-[#6E5328] text-white px-4 rounded-2xl font-black shadow-md">
+          <div className="flex justify-between items-center py-3 bg-[#9E7D45] dark:bg-[#7F6334] text-white px-4 rounded-lg font-bold">
             <span>{c.currentStock}</span>
-            <span dir="ltr" className="font-mono text-lg">
+            <span dir="ltr" className="tabular-nums text-sm sm:text-base">
               {formatWeight(kpis.currentStockKg)} / {formatWeight(warehouseCapacityKg)}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Interactive Ledgers */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 print:hidden">
+      {/* Ledgers */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 print:hidden">
         {/* Bank Transactions */}
-        <div className="bg-white dark:bg-[#11211B] p-6 rounded-3xl border border-slate-200/90 dark:border-[#C6A46C]/15 shadow-xs space-y-4">
+        <div className="bg-white dark:bg-[#111B17] p-5 rounded-xl border border-[#E6E2DA] dark:border-[#1F2E28] shadow-[0_1px_2px_rgba(17,24,20,0.03)] space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-black text-slate-900 dark:text-[#F3F5F4]">{c.bankList}</h3>
+            <h3 className="text-sm font-bold text-[#18221D] dark:text-[#ECEFED]">{c.bankList}</h3>
             <button
               type="button"
               onClick={() => setShowBankModal(true)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#1B4332]/10 dark:bg-[#1B4332]/40 text-[#1B4332] dark:text-[#D4B47C] text-xs font-bold cursor-pointer"
+              className="h-8 inline-flex items-center gap-1 px-3 rounded-lg bg-[#F7F6F2] dark:bg-[#0D1613] hover:bg-[#EFECE4] dark:hover:bg-[#172520] border border-[#E6E2DA] dark:border-[#1F2E28] text-[#143326] dark:text-[#C6A46C] text-xs font-semibold cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
               {c.addBankTx}
             </button>
           </div>
           {bankTransactions.length === 0 ? (
-            <p className="text-xs text-slate-400 dark:text-[#647870] py-4 text-center">{c.noEntries}</p>
+            <p className="text-xs text-[#8A948E] dark:text-[#5D6B63] py-4 text-center">{c.noEntries}</p>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-[#C6A46C]/10 max-h-64 overflow-y-auto">
+            <div className="divide-y divide-[#E6E2DA] dark:divide-[#1F2E28] max-h-64 overflow-y-auto">
               {bankTransactions.map((tx) => (
                 <div key={tx.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 min-w-0">
                     {tx.type === 'deposit' ? (
-                      <ArrowDownLeft className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <ArrowDownLeft className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                     ) : (
-                      <ArrowUpRight className="w-4 h-4 text-amber-600 shrink-0" />
+                      <ArrowUpRight className="w-3.5 h-3.5 text-[#9E7D45] shrink-0" />
                     )}
                     <div className="min-w-0">
-                      <span className="font-mono text-slate-500 dark:text-[#94A69E]">{tx.date}</span>
+                      <span className="tabular-nums text-[#7A847E] dark:text-[#7E8D85]">{tx.date}</span>
                       {tx.reference && (
-                        <p className="text-slate-800 dark:text-[#F3F5F4] font-semibold truncate">{tx.reference}</p>
+                        <p className="text-[#18221D] dark:text-[#ECEFED] font-medium truncate">{tx.reference}</p>
                       )}
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     <span
                       dir="ltr"
-                      className={`font-mono font-bold ${
+                      className={`tabular-nums font-semibold ${
                         tx.type === 'deposit'
                           ? 'text-emerald-700 dark:text-emerald-400'
-                          : 'text-amber-700 dark:text-amber-400'
+                          : 'text-[#9E7D45] dark:text-[#C6A46C]'
                       }`}
                     >
                       {formatCurrency(tx.amount)}
@@ -388,7 +389,7 @@ export default function SeasonSummary() {
                     <button
                       type="button"
                       onClick={() => deleteBankTransaction(tx.id)}
-                      className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                      className="text-[#8A948E] hover:text-rose-600 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -400,36 +401,36 @@ export default function SeasonSummary() {
         </div>
 
         {/* Owner Withdrawals */}
-        <div className="bg-white dark:bg-[#11211B] p-6 rounded-3xl border border-slate-200/90 dark:border-[#C6A46C]/15 shadow-xs space-y-4">
+        <div className="bg-white dark:bg-[#111B17] p-5 rounded-xl border border-[#E6E2DA] dark:border-[#1F2E28] shadow-[0_1px_2px_rgba(17,24,20,0.03)] space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-base font-black text-slate-900 dark:text-[#F3F5F4]">{c.withdrawalsList}</h3>
+            <h3 className="text-sm font-bold text-[#18221D] dark:text-[#ECEFED]">{c.withdrawalsList}</h3>
             <button
               type="button"
               onClick={() => setShowOwnModal(true)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#B08D57]/15 dark:bg-[#B08D57]/25 text-[#8E6F3E] dark:text-[#D4B47C] text-xs font-bold cursor-pointer"
+              className="h-8 inline-flex items-center gap-1 px-3 rounded-lg bg-[#F7F6F2] dark:bg-[#0D1613] hover:bg-[#EFECE4] dark:hover:bg-[#172520] border border-[#E6E2DA] dark:border-[#1F2E28] text-[#9E7D45] dark:text-[#C6A46C] text-xs font-semibold cursor-pointer"
             >
               <Wallet className="w-3.5 h-3.5" />
               {c.addWithdrawal}
             </button>
           </div>
           {ownerWithdrawals.length === 0 ? (
-            <p className="text-xs text-slate-400 dark:text-[#647870] py-4 text-center">{c.noEntries}</p>
+            <p className="text-xs text-[#8A948E] dark:text-[#5D6B63] py-4 text-center">{c.noEntries}</p>
           ) : (
-            <div className="divide-y divide-slate-100 dark:divide-[#C6A46C]/10 max-h-64 overflow-y-auto">
+            <div className="divide-y divide-[#E6E2DA] dark:divide-[#1F2E28] max-h-64 overflow-y-auto">
               {ownerWithdrawals.map((w) => (
                 <div key={w.id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                   <div className="min-w-0">
-                    <span className="font-mono text-slate-500 dark:text-[#94A69E]">{w.date}</span>
-                    {w.note && <p className="text-slate-800 dark:text-[#F3F5F4] font-semibold truncate">{w.note}</p>}
+                    <span className="tabular-nums text-[#7A847E] dark:text-[#7E8D85]">{w.date}</span>
+                    {w.note && <p className="text-[#18221D] dark:text-[#ECEFED] font-medium truncate">{w.note}</p>}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span dir="ltr" className="font-mono font-bold text-purple-700 dark:text-purple-400">
+                    <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED]">
                       {formatCurrency(w.amount)}
                     </span>
                     <button
                       type="button"
                       onClick={() => deleteOwnerWithdrawal(w.id)}
-                      className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                      className="text-[#8A948E] hover:text-rose-600 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -443,48 +444,48 @@ export default function SeasonSummary() {
 
       {/* Settings Modal */}
       {showSettings && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-[#11211B] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 dark:border-[#C6A46C]/20 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#C6A46C]/15">
-              <h3 className="text-lg font-black text-slate-900 dark:text-[#F3F5F4]">{c.settings}</h3>
-              <button type="button" onClick={() => setShowSettings(false)} className="p-1.5 rounded-xl text-slate-400 cursor-pointer">
-                <X className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+          <div className="bg-white dark:bg-[#111B17] rounded-xl max-w-md w-full p-6 shadow-xl border border-[#E6E2DA] dark:border-[#1F2E28] space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+              <h3 className="text-base font-bold text-[#18221D] dark:text-[#ECEFED]">{c.settings}</h3>
+              <button type="button" onClick={() => setShowSettings(false)} className="p-1.5 rounded-lg text-[#7A847E] cursor-pointer">
+                <X className="w-4.5 h-4.5" />
               </button>
             </div>
             <form onSubmit={handleSaveSettings} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-[#F3F5F4] mb-1.5">{c.openingCapital}</label>
+                <label className="block text-xs font-semibold text-[#18221D] dark:text-[#ECEFED] mb-1.5">{c.openingCapital}</label>
                 <input
                   type="number"
                   min="0"
                   dir="ltr"
                   value={capInput}
                   onChange={(e) => setCapInput(e.target.value)}
-                  className={`${inputClass} font-mono font-bold`}
+                  className={`${inputClass} tabular-nums font-semibold`}
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-[#F3F5F4] mb-1.5">{c.warehouseCapacity}</label>
+                <label className="block text-xs font-semibold text-[#18221D] dark:text-[#ECEFED] mb-1.5">{c.warehouseCapacity}</label>
                 <input
                   type="number"
                   min="1"
                   dir="ltr"
                   value={whInput}
                   onChange={(e) => setWhInput(e.target.value)}
-                  className={`${inputClass} font-mono font-bold`}
+                  className={`${inputClass} tabular-nums font-semibold`}
                 />
               </div>
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#E6E2DA] dark:border-[#1F2E28]">
                 <button
                   type="button"
                   onClick={() => setShowSettings(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 text-slate-700 dark:text-[#94A69E] text-xs font-semibold cursor-pointer"
+                  className="h-9 px-4 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] text-[#5B6660] dark:text-[#8E9C94] text-xs font-semibold cursor-pointer"
                 >
                   {c.cancel}
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#1B4332] dark:bg-[#B08D57] text-white text-xs font-bold cursor-pointer"
+                  className="h-9 px-5 rounded-lg bg-[#143326] dark:bg-[#9E7D45] text-white text-xs font-semibold cursor-pointer"
                 >
                   {c.save}
                 </button>
@@ -496,21 +497,21 @@ export default function SeasonSummary() {
 
       {/* Owner Withdrawal Modal */}
       {showOwnModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-[#11211B] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 dark:border-[#C6A46C]/20 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#C6A46C]/15">
-              <h3 className="text-lg font-black text-slate-900 dark:text-[#F3F5F4]">{c.addWithdrawal}</h3>
-              <button type="button" onClick={() => setShowOwnModal(false)} className="p-1.5 rounded-xl text-slate-400 cursor-pointer">
-                <X className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+          <div className="bg-white dark:bg-[#111B17] rounded-xl max-w-md w-full p-6 shadow-xl border border-[#E6E2DA] dark:border-[#1F2E28] space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+              <h3 className="text-base font-bold text-[#18221D] dark:text-[#ECEFED]">{c.addWithdrawal}</h3>
+              <button type="button" onClick={() => setShowOwnModal(false)} className="p-1.5 rounded-lg text-[#7A847E] cursor-pointer">
+                <X className="w-4.5 h-4.5" />
               </button>
             </div>
             <form onSubmit={handleAddWithdrawal} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-[#F3F5F4] mb-1.5">{c.date}</label>
+                <label className="block text-xs font-semibold text-[#18221D] dark:text-[#ECEFED] mb-1.5">{c.date}</label>
                 <input type="date" required value={ownDate} onChange={(e) => setOwnDate(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-[#F3F5F4] mb-1.5">{c.amount}</label>
+                <label className="block text-xs font-semibold text-[#18221D] dark:text-[#ECEFED] mb-1.5">{c.amount}</label>
                 <input
                   type="number"
                   required
@@ -518,24 +519,24 @@ export default function SeasonSummary() {
                   dir="ltr"
                   value={ownAmount}
                   onChange={(e) => setOwnAmount(e.target.value)}
-                  className={`${inputClass} font-mono font-bold`}
+                  className={`${inputClass} tabular-nums font-semibold`}
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-[#F3F5F4] mb-1.5">{c.note}</label>
+                <label className="block text-xs font-semibold text-[#18221D] dark:text-[#ECEFED] mb-1.5">{c.note}</label>
                 <input type="text" value={ownNote} onChange={(e) => setOwnNote(e.target.value)} className={inputClass} />
               </div>
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#E6E2DA] dark:border-[#1F2E28]">
                 <button
                   type="button"
                   onClick={() => setShowOwnModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 text-slate-700 dark:text-[#94A69E] text-xs font-semibold cursor-pointer"
+                  className="h-9 px-4 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] text-[#5B6660] dark:text-[#8E9C94] text-xs font-semibold cursor-pointer"
                 >
                   {c.cancel}
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#1B4332] dark:bg-[#B08D57] text-white text-xs font-bold cursor-pointer"
+                  className="h-9 px-5 rounded-lg bg-[#143326] dark:bg-[#9E7D45] text-white text-xs font-semibold cursor-pointer"
                 >
                   {c.save}
                 </button>
@@ -547,23 +548,23 @@ export default function SeasonSummary() {
 
       {/* Bank Transaction Modal */}
       {showBankModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 dark:bg-black/80 backdrop-blur-xs p-4">
-          <div className="bg-white dark:bg-[#11211B] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 dark:border-[#C6A46C]/20 space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-[#C6A46C]/15">
-              <h3 className="text-lg font-black text-slate-900 dark:text-[#F3F5F4]">{c.addBankTx}</h3>
-              <button type="button" onClick={() => setShowBankModal(false)} className="p-1.5 rounded-xl text-slate-400 cursor-pointer">
-                <X className="w-5 h-5" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+          <div className="bg-white dark:bg-[#111B17] rounded-xl max-w-md w-full p-6 shadow-xl border border-[#E6E2DA] dark:border-[#1F2E28] space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+              <h3 className="text-base font-bold text-[#18221D] dark:text-[#ECEFED]">{c.addBankTx}</h3>
+              <button type="button" onClick={() => setShowBankModal(false)} className="p-1.5 rounded-lg text-[#7A847E] cursor-pointer">
+                <X className="w-4.5 h-4.5" />
               </button>
             </div>
             <form onSubmit={handleAddBank} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setBnkType('deposit')}
-                  className={`py-2.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                  className={`h-9 rounded-lg text-xs font-semibold border cursor-pointer ${
                     bnkType === 'deposit'
-                      ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-300 border-emerald-400'
-                      : 'bg-slate-50 dark:bg-[#0D1A15] text-slate-600 dark:text-[#94A69E] border-slate-200 dark:border-[#C6A46C]/20'
+                      ? 'bg-[#143326] text-white border-[#143326] dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700'
+                      : 'bg-[#F7F6F2] dark:bg-[#0D1613] text-[#5B6660] dark:text-[#8E9C94] border-[#E6E2DA] dark:border-[#1F2E28]'
                   }`}
                 >
                   {c.deposit}
@@ -571,21 +572,21 @@ export default function SeasonSummary() {
                 <button
                   type="button"
                   onClick={() => setBnkType('withdrawal')}
-                  className={`py-2.5 rounded-xl text-xs font-bold border cursor-pointer ${
+                  className={`h-9 rounded-lg text-xs font-semibold border cursor-pointer ${
                     bnkType === 'withdrawal'
-                      ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border-amber-400'
-                      : 'bg-slate-50 dark:bg-[#0D1A15] text-slate-600 dark:text-[#94A69E] border-slate-200 dark:border-[#C6A46C]/20'
+                      ? 'bg-[#9E7D45] text-white border-[#9E7D45] dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700'
+                      : 'bg-[#F7F6F2] dark:bg-[#0D1613] text-[#5B6660] dark:text-[#8E9C94] border-[#E6E2DA] dark:border-[#1F2E28]'
                   }`}
                 >
                   {c.withdrawal}
                 </button>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-[#F3F5F4] mb-1.5">{c.date}</label>
+                <label className="block text-xs font-semibold text-[#18221D] dark:text-[#ECEFED] mb-1.5">{c.date}</label>
                 <input type="date" required value={bnkDate} onChange={(e) => setBnkDate(e.target.value)} className={inputClass} />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-[#F3F5F4] mb-1.5">{c.amount}</label>
+                <label className="block text-xs font-semibold text-[#18221D] dark:text-[#ECEFED] mb-1.5">{c.amount}</label>
                 <input
                   type="number"
                   required
@@ -593,24 +594,24 @@ export default function SeasonSummary() {
                   dir="ltr"
                   value={bnkAmount}
                   onChange={(e) => setBnkAmount(e.target.value)}
-                  className={`${inputClass} font-mono font-bold`}
+                  className={`${inputClass} tabular-nums font-semibold`}
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-[#F3F5F4] mb-1.5">{c.note}</label>
+                <label className="block text-xs font-semibold text-[#18221D] dark:text-[#ECEFED] mb-1.5">{c.note}</label>
                 <input type="text" value={bnkRef} onChange={(e) => setBnkRef(e.target.value)} className={inputClass} />
               </div>
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#E6E2DA] dark:border-[#1F2E28]">
                 <button
                   type="button"
                   onClick={() => setShowBankModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 text-slate-700 dark:text-[#94A69E] text-xs font-semibold cursor-pointer"
+                  className="h-9 px-4 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] text-[#5B6660] dark:text-[#8E9C94] text-xs font-semibold cursor-pointer"
                 >
                   {c.cancel}
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-xl bg-[#1B4332] dark:bg-[#B08D57] text-white text-xs font-bold cursor-pointer"
+                  className="h-9 px-5 rounded-lg bg-[#143326] dark:bg-[#9E7D45] text-white text-xs font-semibold cursor-pointer"
                 >
                   {c.save}
                 </button>
