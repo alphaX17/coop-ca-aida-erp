@@ -76,7 +76,7 @@ export default function Layout({ activeTab, onSelectTab, children }) {
 
   const isRtl = lang === 'ar';
   const activeNavItem = COCOA_NAV_ITEMS.find((item) => item.id === activeTab) || COCOA_NAV_ITEMS[0];
-  const logoUrl = `${import.meta.env.BASE_URL}cacao.svg`;
+  const logoUrl = `${import.meta.env.BASE_URL}cacao.png`;
 
   useEffect(() => {
     const handleClickOutside = (event) => {

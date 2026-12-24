@@ -50,7 +50,7 @@ export default function LoginScreen() {
   } = useERP();
   const c = COPY[lang] || COPY.ar;
   const isRtl = lang === 'ar';
-  const logoUrl = `${import.meta.env.BASE_URL}cacao.svg`;
+  const logoUrl = `${import.meta.env.BASE_URL}cacao.png`;
 
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
