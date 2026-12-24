@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Sparkles, Send, X, Loader2, Cloud } from 'lucide-react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { Sparkles, Send, X, Loader2, Cloud, Copy, Check, Mic, Square } from 'lucide-react';
 import { useERP } from '../context/ERPContext';
 
 const COPY = {
@@ -7,35 +7,62 @@ const COPY = {
     title: 'المساعد الذكي',
     subtitle: 'متصل مباشرة ببيانات Google Sheets',
     welcome:
-      'أهلاً بك! أنا مساعدك الذكي لنظام COOP CA AÏDA DE MAN. أسألني عن أي وسيط، رقم هاتف، مخزون، شحنة، أو صافي أرباح — إجاباتي مبنية لحظياً على بياناتك الحالية.',
+      'أهلاً بك! أنا مساعدك الذكي لنظام COOP CA AÏDA DE MAN. اسألني كتابةً أو بالصوت عن أي وسيط، رقم هاتف، مخزون، شحنة، أو صافي أرباح.',
     placeholder: 'اسأل عن أي معلومة في النظام...',
-    needConnect: 'اربط قاعدة بيانات Google Sheets أولاً (بإدخال APP_SECRET) لتفعيل المساعد الذكي.',
+    needConnect: 'اربط قاعدة بيانات Google Sheets أولاً (بإدخال كلمة السر) لتفعيل المساعد الذكي.',
     connectBtn: 'ربط الآن',
     errorPrefix: 'تعذر الحصول على إجابة: ',
+    copy: 'نسخ',
+    copied: 'تم النسخ',
+    startVoice: 'تحدث بالصوت',
+    stopVoice: 'إيقاف التسجيل',
+    listening: 'جارٍ الاستماع... اضغط إيقاف عند الانتهاء',
+    voiceUnsupported: 'المتصفح الحالي لا يدعم الكتابة الصوتية (يفضّل Chrome أو Edge).',
+    voiceDenied: 'تم رفض إذن الميكروفون. فعّل صلاحية الميكروفون للمتصفح ثم أعد المحاولة.',
     suggestions: ['ما هو المخزون الحالي؟', 'كم صافي أرباح الموسم؟', 'من هم الوسطاء المسجلون؟'],
   },
   fr: {
     title: 'Assistant IA',
     subtitle: 'Connecté en direct à Google Sheets',
     welcome:
-      'Bonjour ! Je suis votre assistant intelligent COOP CA AÏDA DE MAN. Posez-moi une question sur vos pisteurs, numéros de téléphone, stock, expéditions ou bénéfices.',
+      'Bonjour ! Je suis votre assistant intelligent COOP CA AÏDA DE MAN. Posez-moi une question par écrit ou à la voix sur vos pisteurs, numéros, stock, expéditions ou bénéfices.',
     placeholder: 'Posez une question sur vos données...',
-    needConnect: 'Connectez d’abord Google Sheets (APP_SECRET) pour activer l’assistant IA.',
+    needConnect: 'Connectez d’abord Google Sheets pour activer l’assistant IA.',
     connectBtn: 'Connecter',
     errorPrefix: 'Erreur : ',
+    copy: 'Copier',
+    copied: 'Copié',
+    startVoice: 'Dicter',
+    stopVoice: 'Arrêter',
+    listening: 'Écoute en cours... cliquez sur Arrêter pour finir',
+    voiceUnsupported: 'Votre navigateur ne prend pas en charge la dictée vocale (utilisez Chrome ou Edge).',
+    voiceDenied: 'Permission du microphone refusée.',
     suggestions: ['Quel est le stock actuel ?', 'Quel est le bénéfice net ?', 'Liste des pisteurs'],
   },
   en: {
     title: 'AI Assistant',
     subtitle: 'Live access to your Google Sheets data',
     welcome:
-      'Welcome! I am your COOP CA AÏDA DE MAN intelligent assistant. Ask me about any pisteur, phone number, stock level, shipment, or season profit.',
+      'Welcome! I am your COOP CA AÏDA DE MAN intelligent assistant. Ask me by text or voice about any pisteur, phone number, stock level, shipment, or season profit.',
     placeholder: 'Ask anything about your data...',
-    needConnect: 'Connect Google Sheets first (with APP_SECRET) to activate the AI Assistant.',
+    needConnect: 'Connect Google Sheets first to activate the AI Assistant.',
     connectBtn: 'Connect Now',
     errorPrefix: 'Could not get an answer: ',
+    copy: 'Copy',
+    copied: 'Copied',
+    startVoice: 'Voice input',
+    stopVoice: 'Stop recording',
+    listening: 'Listening... click Stop when finished',
+    voiceUnsupported: 'Voice input is not supported in this browser (use Chrome or Edge).',
+    voiceDenied: 'Microphone permission was denied.',
     suggestions: ['What is the current stock?', 'What is the season net profit?', 'List all pisteurs'],
   },
+};
+
+const SPEECH_LANG_MAP = {
+  ar: 'ar-SA',
+  fr: 'fr-FR',
+  en: 'en-US',
 };
 
 export default function AIChatWidget() {
@@ -47,7 +74,24 @@ export default function AIChatWidget() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState([]);
+  const [copiedId, setCopiedId] = useState(null);
+  const [isListening, setIsListening] = useState(false);
+  const [voiceError, setVoiceError] = useState('');
+
   const endRef = useRef(null);
+  const textareaRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const shouldListenRef = useRef(false);
+  const prefixTextRef = useRef('');
+  const finalTranscriptRef = useRef('');
+
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 128)}px`;
+    el.scrollTop = el.scrollHeight;
+  }, [input, open]);
 
   useEffect(() => {
     if (open && endRef.current) {
@@ -55,11 +99,147 @@ export default function AIChatWidget() {
     }
   }, [messages, open, loading]);
 
+  const stopVoiceRecording = useCallback(() => {
+    shouldListenRef.current = false;
+    setIsListening(false);
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // ignore if already stopped
+      }
+      recognitionRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopVoiceRecording();
+    };
+  }, [stopVoiceRecording]);
+
+  const startVoiceRecording = () => {
+    setVoiceError('');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setVoiceError(c.voiceUnsupported);
+      return;
+    }
+
+    // Preserve any text already typed before starting voice input
+    prefixTextRef.current = input.trim();
+    finalTranscriptRef.current = '';
+    shouldListenRef.current = true;
+    setIsListening(true);
+
+    const launchRecognition = () => {
+      if (!shouldListenRef.current) return;
+
+      const recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      recognition.lang = SPEECH_LANG_MAP[lang] || 'ar-SA';
+
+      let sessionFinal = '';
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        let rebuiltFinal = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            rebuiltFinal += transcript + ' ';
+          } else {
+            interim += transcript;
+          }
+        }
+        sessionFinal = rebuiltFinal;
+        const combined = [prefixTextRef.current, finalTranscriptRef.current, sessionFinal, interim]
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .join(' ');
+        setInput(combined);
+      };
+
+      recognition.onerror = (event) => {
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          setVoiceError(c.voiceDenied);
+          stopVoiceRecording();
+        }
+        // For 'no-speech' or transient 'network', keep shouldListenRef = true so onend restarts seamlessly
+      };
+
+      recognition.onend = () => {
+        if (sessionFinal.trim()) {
+          finalTranscriptRef.current = [finalTranscriptRef.current, sessionFinal.trim()]
+            .filter(Boolean)
+            .join(' ');
+        }
+        if (shouldListenRef.current) {
+          try {
+            launchRecognition();
+          } catch {
+            stopVoiceRecording();
+          }
+        } else {
+          setIsListening(false);
+          recognitionRef.current = null;
+        }
+      };
+
+      recognitionRef.current = recognition;
+      try {
+        recognition.start();
+      } catch {
+        stopVoiceRecording();
+      }
+    };
+
+    launchRecognition();
+  };
+
+  const toggleVoice = () => {
+    if (isListening) {
+      stopVoiceRecording();
+    } else {
+      startVoiceRecording();
+    }
+  };
+
+  const handleCopy = async (id, text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+      } catch {
+        // ignore
+      }
+      document.body.removeChild(textarea);
+    }
+    setCopiedId(id);
+    setTimeout(() => {
+      setCopiedId((prev) => (prev === id ? null : prev));
+    }, 2000);
+  };
+
   const sendQuestion = async (rawText) => {
+    if (isListening) {
+      stopVoiceRecording();
+    }
     const question = (rawText !== undefined ? rawText : input).trim();
     if (!question || loading) return;
 
     setInput('');
+    setVoiceError('');
     setMessages((prev) => [...prev, { id: Date.now(), role: 'user', text: question }]);
 
     if (syncStatus === 'unconfigured') {
@@ -130,7 +310,10 @@ export default function AIChatWidget() {
             </div>
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                stopVoiceRecording();
+                setOpen(false);
+              }}
               className="p-1.5 rounded-xl text-emerald-200 hover:text-white hover:bg-emerald-900/60 cursor-pointer"
               aria-label="Close"
             >
@@ -151,6 +334,7 @@ export default function AIChatWidget() {
                 <button
                   type="button"
                   onClick={() => {
+                    stopVoiceRecording();
                     setOpen(false);
                     setShowCloudModal(true);
                   }}
@@ -180,10 +364,10 @@ export default function AIChatWidget() {
             {messages.map((m) => (
               <div
                 key={m.id}
-                className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                className={`flex flex-col ${m.role === 'user' ? 'items-end' : 'items-start'}`}
               >
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
+                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-wrap ${
                     m.role === 'user'
                       ? 'bg-[#1B4332] dark:bg-[#B08D57] text-white font-medium'
                       : m.role === 'error' || m.role === 'system'
@@ -193,6 +377,27 @@ export default function AIChatWidget() {
                 >
                   {m.text}
                 </div>
+
+                {/* Copy Action Under Assistant Messages */}
+                {m.role === 'assistant' && (
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(m.id, m.text)}
+                    className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-semibold text-slate-500 dark:text-[#94A69E] hover:text-[#1B4332] dark:hover:text-[#D4B47C] hover:bg-slate-200/60 dark:hover:bg-[#172D24] transition cursor-pointer"
+                  >
+                    {copiedId === m.id ? (
+                      <>
+                        <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                        <span className="text-emerald-600 dark:text-emerald-400">{c.copied}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3 h-3" />
+                        <span>{c.copy}</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             ))}
 
@@ -207,21 +412,62 @@ export default function AIChatWidget() {
             <div ref={endRef} />
           </div>
 
-          {/* Input */}
+          {/* Listening / Error Status Strip */}
+          {(isListening || voiceError) && (
+            <div
+              className={`px-3.5 py-1.5 text-[11px] font-semibold flex items-center gap-2 border-t shrink-0 ${
+                voiceError
+                  ? 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/40'
+                  : 'bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-800/40'
+              }`}
+            >
+              {isListening && (
+                <span className="relative flex h-2 w-2 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600" />
+                </span>
+              )}
+              <span className="truncate">{voiceError || c.listening}</span>
+            </div>
+          )}
+
+          {/* Input Bar with Voice Button */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
               sendQuestion();
             }}
-            className="p-3 bg-white dark:bg-[#11211B] border-t border-slate-100 dark:border-[#C6A46C]/15 flex items-center gap-2 shrink-0"
+            className="p-3 bg-white dark:bg-[#11211B] border-t border-slate-100 dark:border-[#C6A46C]/15 flex items-end gap-2 shrink-0"
           >
-            <input
-              type="text"
+            <button
+              type="button"
+              onClick={toggleVoice}
+              title={isListening ? c.stopVoice : c.startVoice}
+              aria-label={isListening ? c.stopVoice : c.startVoice}
+              className={`p-2.5 rounded-xl border transition cursor-pointer shrink-0 flex items-center justify-center ${
+                isListening
+                  ? 'bg-red-600 hover:bg-red-700 text-white border-red-600 shadow-md shadow-red-600/30 animate-pulse'
+                  : 'bg-[#FAF8F3] dark:bg-[#0D1A15] hover:bg-slate-100 dark:hover:bg-[#172D24] text-[#1B4332] dark:text-[#D4B47C] border-slate-200 dark:border-[#C6A46C]/20'
+              }`}
+            >
+              {isListening ? <Square className="w-4 h-4 fill-current" /> : <Mic className="w-4 h-4" />}
+            </button>
+
+            <textarea
+              ref={textareaRef}
+              rows={1}
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  sendQuestion();
+                }
+              }}
               placeholder={c.placeholder}
-              className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 bg-[#FAF8F3] dark:bg-[#0D1A15] text-slate-900 dark:text-[#F3F5F4] placeholder-slate-400 dark:placeholder-[#647870] text-xs focus:outline-none focus:ring-2 focus:ring-[#1B4332] dark:focus:ring-[#C6A46C]"
+              className="flex-1 min-w-0 max-h-32 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 bg-[#FAF8F3] dark:bg-[#0D1A15] text-slate-900 dark:text-[#F3F5F4] placeholder-slate-400 dark:placeholder-[#647870] text-xs leading-relaxed resize-none overflow-y-auto focus:outline-none focus:ring-2 focus:ring-[#1B4332] dark:focus:ring-[#C6A46C]"
             />
+
             <button
               type="submit"
               disabled={loading || !input.trim()}

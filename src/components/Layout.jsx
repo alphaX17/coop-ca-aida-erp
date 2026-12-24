@@ -285,9 +285,9 @@ export default function Layout({ activeTab, onSelectTab, children }) {
       {/* FULL-WIDTH MAIN VIEWPORT */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#FAF8F3] dark:bg-[#0A1410] w-full transition-colors duration-300">
         {/* EXECUTIVE HEADER: HAMBURGER TRIGGER + OFFICIAL LOGO & TITLE + THEME & LANGUAGE SWITCHERS */}
-        <header className="h-20 bg-white/95 dark:bg-[#0E1B16]/95 backdrop-blur-xs border-b border-slate-200/80 dark:border-[#C6A46C]/15 px-4 sm:px-8 flex items-center justify-between shadow-2xs z-30 sticky top-0 w-full transition-colors duration-300">
+        <header className="h-20 bg-white/95 dark:bg-[#0E1B16]/95 backdrop-blur-xs border-b border-slate-200/80 dark:border-[#C6A46C]/15 px-4 sm:px-8 flex items-center justify-between gap-3 sm:gap-4 shadow-2xs z-30 sticky top-0 w-full transition-colors duration-300">
           {/* Start: 3-line Hamburger Menu Button + Official Company Logo & Active Module */}
-          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1 overflow-hidden">
             {/* 3-line Hamburger Menu Button */}
             <button
               type="button"
@@ -303,7 +303,7 @@ export default function Layout({ activeTab, onSelectTab, children }) {
             </button>
 
             {/* Official Company Logo (Inside Solid White Circle) & Brand Name */}
-            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 overflow-hidden">
               <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white p-1 sm:p-1.5 shadow-sm ring-1 ring-[#C6A46C]/40 flex items-center justify-center shrink-0">
                 <img
                   src={logoUrl}
@@ -319,21 +319,21 @@ export default function Layout({ activeTab, onSelectTab, children }) {
                 <Scale className="w-5 h-5 text-[#1B4332] hidden" />
               </div>
 
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
+              <div className="min-w-0 flex-1 overflow-hidden">
+                <div className="flex items-center gap-1.5 min-w-0">
                   <span className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-[#F3F5F4] truncate">
                     COOP CA AÏDA
                   </span>
-                  <span className="text-[10px] bg-[#B08D57]/15 dark:bg-[#B08D57]/20 text-[#8E6F3E] dark:text-[#D4B47C] font-bold px-1.5 py-0.2 rounded border border-[#B08D57]/30 dark:border-[#C6A46C]/30 hidden md:inline-block">
+                  <span className="text-[10px] bg-[#B08D57]/15 dark:bg-[#B08D57]/20 text-[#8E6F3E] dark:text-[#D4B47C] font-bold px-1.5 py-0.2 rounded border border-[#B08D57]/30 dark:border-[#C6A46C]/30 hidden md:inline-block shrink-0">
                     DE MAN
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-[#94A69E] font-medium truncate">
-                  <span className="text-[#1B4332] dark:text-[#D4B47C] font-bold truncate">
+                <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-[#94A69E] font-medium min-w-0 overflow-hidden">
+                  <span className="text-[#1B4332] dark:text-[#D4B47C] font-bold shrink-0">
                     {t(activeNavItem.labelKey)}
                   </span>
-                  <span className="text-slate-300 dark:text-slate-600 hidden sm:inline">•</span>
-                  <span className="text-[11px] text-slate-400 dark:text-[#94A69E]/80 hidden sm:inline truncate">
+                  <span className="text-slate-300 dark:text-slate-600 hidden lg:inline shrink-0">•</span>
+                  <span className="text-[11px] text-slate-400 dark:text-[#94A69E]/80 hidden lg:inline truncate min-w-0">
                     {t(activeNavItem.subtitleKey)}
                   </span>
                 </div>

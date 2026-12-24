@@ -6,7 +6,7 @@
  * 2. Project Settings -> Script Properties -> add:
  *      - APP_SECRET      : a strong secret password/code (e.g. AidaMan2026!)
  *      - GEMINI_API_KEY  : your Google AI Studio Gemini API key
- *      - GEMINI_MODEL    : (optional) default is "gemini-2.5-flash"
+ *      - GEMINI_MODEL    : (optional) default is "gemini-3.5-flash-lite"
  * 3. Deploy -> New deployment -> Web app:
  *      - Execute as: Me
  *      - Who has access: Anyone
@@ -446,7 +446,7 @@ function askGemini(question, lang) {
   if (!cleanQuestion) {
     throw new Error('Question cannot be empty.');
   }
-  const model = getProp('GEMINI_MODEL', 'gemini-2.5-flash');
+  const model = getProp('GEMINI_MODEL', 'gemini-3.5-flash-lite');
   const state = buildFullState();
   const kpis = computeKpis(state);
 
