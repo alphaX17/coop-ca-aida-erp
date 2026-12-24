@@ -106,7 +106,7 @@ export default function Layout({ activeTab, onSelectTab, children }) {
   ];
 
   return (
-    <div className="flex h-screen bg-[#F7F6F2] dark:bg-[#0B1210] text-[#18221D] dark:text-[#ECEFED] overflow-hidden relative transition-colors duration-200">
+    <div className="erp-print-root flex h-screen bg-[#F7F6F2] dark:bg-[#0B1210] text-[#18221D] dark:text-[#ECEFED] overflow-hidden relative transition-colors duration-200">
       {/* Reset Confirmation Modal */}
       {showResetConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
@@ -161,7 +161,7 @@ export default function Layout({ activeTab, onSelectTab, children }) {
 
       {/* ARCHITECTURAL NAVIGATION DRAWER */}
       <aside
-        className={`fixed inset-y-0 z-50 w-72 bg-[#143326] dark:bg-[#0E1714] text-white flex flex-col border-e border-white/10 dark:border-[#1F2E28] shadow-2xl transition-transform duration-300 ease-in-out ${
+        className={`print:hidden fixed inset-y-0 z-50 w-72 bg-[#143326] dark:bg-[#0E1714] text-white flex flex-col border-e border-white/10 dark:border-[#1F2E28] shadow-2xl transition-transform duration-300 ease-in-out ${
           isRtl ? 'right-0' : 'left-0'
         } ${
           menuOpen
@@ -284,9 +284,9 @@ export default function Layout({ activeTab, onSelectTab, children }) {
       </aside>
 
       {/* MAIN VIEWPORT */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#F7F6F2] dark:bg-[#0B1210] w-full transition-colors duration-200">
+      <div className="erp-print-viewport flex-1 flex flex-col min-w-0 overflow-hidden bg-[#F7F6F2] dark:bg-[#0B1210] w-full transition-colors duration-200">
         {/* PRECISION HEADER */}
-        <header className="min-h-16 py-2 bg-white/95 dark:bg-[#111B17]/95 backdrop-blur-xs border-b border-[#E6E2DA] dark:border-[#1F2E28] px-3 sm:px-7 flex items-center justify-between gap-2 sm:gap-4 z-30 sticky top-0 w-full transition-colors duration-200">
+        <header className="print:hidden min-h-16 py-2 bg-white/95 dark:bg-[#111B17]/95 backdrop-blur-xs border-b border-[#E6E2DA] dark:border-[#1F2E28] px-3 sm:px-7 flex items-center justify-between gap-2 sm:gap-4 z-30 sticky top-0 w-full transition-colors duration-200">
           {/* Start: Hamburger + Brand + Active Section */}
           <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
             <button
@@ -479,7 +479,7 @@ export default function Layout({ activeTab, onSelectTab, children }) {
         </header>
 
         {/* WORKSPACE */}
-        <main className="flex-1 overflow-y-auto px-3.5 py-5 sm:p-6 lg:p-8 bg-[#F7F6F2] dark:bg-[#0B1210] w-full transition-colors duration-200">
+        <main className="erp-print-main flex-1 overflow-y-auto px-3.5 py-5 sm:p-6 lg:p-8 bg-[#F7F6F2] dark:bg-[#0B1210] w-full transition-colors duration-200">
           {children}
         </main>
       </div>

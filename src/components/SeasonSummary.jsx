@@ -143,7 +143,8 @@ export default function SeasonSummary() {
     deleteOwnerWithdrawal,
   } = useERP();
   const c = COPY[lang] || COPY.ar;
-
+  const logoUrl = `${import.meta.env.BASE_URL}cacao.png`;
+  const [reportDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [toast, setToast] = useState(false);
 
   const [showSettings, setShowSettings] = useState(false);
@@ -200,13 +201,32 @@ export default function SeasonSummary() {
     'w-full h-10 px-3.5 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] bg-[#F7F6F2] dark:bg-[#0D1613] text-[#18221D] dark:text-[#ECEFED] focus:outline-none focus:border-[#143326] dark:focus:border-[#C6A46C] text-sm';
 
   return (
-    <div className="space-y-5 max-w-6xl mx-auto">
+    <div className="erp-print-report space-y-5 print:space-y-4 max-w-6xl mx-auto">
       {toast && (
         <div className="fixed bottom-5 start-5 z-50 flex items-center gap-2.5 bg-[#143326] dark:bg-[#111B17] text-white px-4 py-2.5 rounded-lg shadow-lg border border-[#9E7D45]/40 print:hidden">
           <Check className="w-4 h-4 text-[#C6A46C]" strokeWidth={2} />
           <span className="text-xs font-semibold">{c.toastSaved}</span>
         </div>
       )}
+
+      {/* Print-Only Official Minimalist Letterhead (Logo + Cooperative Name + Report Title + Date) */}
+      <div className="hidden print:flex items-center justify-between gap-4 pb-3 border-b-2 border-[#143326]">
+        <div className="flex items-center gap-3">
+          <div className="w-14 h-14 rounded-full bg-white p-1 border border-[#9E7D45]/50 flex items-center justify-center shrink-0">
+            <img src={logoUrl} alt="COOP CA AÏDA Logo" className="w-full h-full object-contain" />
+          </div>
+          <div className="leading-snug">
+            <h1 className="text-xl font-bold text-[#143326] tracking-tight">COOP CA AÏDA DE MAN</h1>
+            <p className="text-sm font-semibold text-[#5B6660]">{c.title}</p>
+          </div>
+        </div>
+        <div className="text-end shrink-0">
+          <span className="text-[11px] font-medium text-[#7A847E] block">{c.date}</span>
+          <span dir="ltr" className="text-sm font-bold tabular-nums text-[#18221D]">
+            {reportDate}
+          </span>
+        </div>
+      </div>
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 print:hidden">
@@ -241,100 +261,100 @@ export default function SeasonSummary() {
       </div>
 
       {/* Financial Statements */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 print:grid-cols-1 gap-5 print:gap-4">
         {/* Profit & Loss Statement */}
-        <div className="bg-white dark:bg-[#111B17] p-5 sm:p-6 rounded-xl border border-[#E6E2DA] dark:border-[#1F2E28] shadow-[0_1px_2px_rgba(17,24,20,0.03)] space-y-2.5 text-xs sm:text-sm">
-          <h3 className="text-sm sm:text-base font-bold text-[#143326] dark:text-[#ECEFED] pb-3 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+        <div className="erp-print-avoid-break bg-white dark:bg-[#111B17] print:bg-white p-5 sm:p-6 print:p-4 rounded-xl border border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#D5CFC2] shadow-[0_1px_2px_rgba(17,24,20,0.03)] space-y-2.5 print:space-y-1.5 text-xs sm:text-sm print:text-xs">
+          <h3 className="text-sm sm:text-base font-bold text-[#143326] dark:text-[#ECEFED] print:text-[#143326] pb-3 print:pb-2 border-b border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#D5CFC2]">
             {c.pnlTitle}
           </h3>
-          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
-            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.grossRevenue}</span>
-            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED]">
+          <div className="flex justify-between py-2 print:py-1.5 border-b border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#E6E2DA]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94] print:text-[#5B6660]">{c.grossRevenue}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED] print:text-[#18221D]">
               {formatCurrency(kpis.totalShipmentsGrossRevenue)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
-            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.purchaseCost}</span>
-            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED]">
+          <div className="flex justify-between py-2 print:py-1.5 border-b border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#E6E2DA]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94] print:text-[#5B6660]">{c.purchaseCost}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED] print:text-[#18221D]">
               {formatCurrency(kpis.totalShipmentsPurchaseCost)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
-            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.transportCost}</span>
-            <span dir="ltr" className="tabular-nums font-semibold text-rose-600 dark:text-rose-400">
+          <div className="flex justify-between py-2 print:py-1.5 border-b border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#E6E2DA]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94] print:text-[#5B6660]">{c.transportCost}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-rose-600 dark:text-rose-400 print:text-rose-700">
               {formatCurrency(kpis.totalShipmentsTransportCost)}
             </span>
           </div>
-          <div className="flex justify-between py-2.5 bg-[#F7F6F2] dark:bg-[#0D1613] px-3 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] text-[#143326] dark:text-emerald-400 font-bold">
+          <div className="flex justify-between py-2.5 print:py-2 bg-[#F7F6F2] dark:bg-[#0D1613] print:bg-[#F4F2EC] px-3 rounded-lg border border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#D5CFC2] text-[#143326] dark:text-emerald-400 print:text-[#143326] font-bold">
             <span>{c.grossMargin}</span>
             <span dir="ltr" className="tabular-nums">
               {formatCurrency(kpis.totalShipmentsNetProfit)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
-            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.operatingExpenses}</span>
-            <span dir="ltr" className="tabular-nums font-semibold text-[#9E7D45] dark:text-[#C6A46C]">
+          <div className="flex justify-between py-2 print:py-1.5 border-b border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#E6E2DA]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94] print:text-[#5B6660]">{c.operatingExpenses}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#9E7D45] dark:text-[#C6A46C] print:text-[#7F6334]">
               {formatCurrency(kpis.totalOperatingExpenses)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
-            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.paidSalaries}</span>
-            <span dir="ltr" className="tabular-nums font-semibold text-[#9E7D45] dark:text-[#C6A46C]">
+          <div className="flex justify-between py-2 print:py-1.5 border-b border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#E6E2DA]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94] print:text-[#5B6660]">{c.paidSalaries}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#9E7D45] dark:text-[#C6A46C] print:text-[#7F6334]">
               {formatCurrency(kpis.totalPaidSalaries)}
             </span>
           </div>
-          <div className="flex justify-between items-center py-3 bg-[#143326] dark:bg-[#0E241B] text-white px-4 rounded-lg font-bold border border-[#143326] dark:border-[#243B31]">
+          <div className="flex justify-between items-center py-3 print:py-2 bg-[#143326] dark:bg-[#0E241B] print:bg-[#143326] text-white px-4 rounded-lg font-bold border border-[#143326] dark:border-[#243B31]">
             <span>{c.netProfit}</span>
-            <span dir="ltr" className="tabular-nums text-base sm:text-lg text-[#E6CFA3]">
+            <span dir="ltr" className="tabular-nums text-base sm:text-lg print:text-sm text-[#E6CFA3]">
               {formatCurrency(kpis.seasonNetProfit)}
             </span>
           </div>
         </div>
 
         {/* Treasury & Bank */}
-        <div className="bg-white dark:bg-[#111B17] p-5 sm:p-6 rounded-xl border border-[#E6E2DA] dark:border-[#1F2E28] shadow-[0_1px_2px_rgba(17,24,20,0.03)] space-y-2.5 text-xs sm:text-sm">
-          <h3 className="text-sm sm:text-base font-bold text-[#143326] dark:text-[#ECEFED] pb-3 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
+        <div className="erp-print-avoid-break bg-white dark:bg-[#111B17] print:bg-white p-5 sm:p-6 print:p-4 rounded-xl border border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#D5CFC2] shadow-[0_1px_2px_rgba(17,24,20,0.03)] space-y-2.5 print:space-y-1.5 text-xs sm:text-sm print:text-xs">
+          <h3 className="text-sm sm:text-base font-bold text-[#143326] dark:text-[#ECEFED] print:text-[#143326] pb-3 print:pb-2 border-b border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#D5CFC2]">
             {c.treasuryTitle}
           </h3>
-          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
-            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.openingCapital}</span>
-            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED]">
+          <div className="flex justify-between py-2 print:py-1.5 border-b border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#E6E2DA]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94] print:text-[#5B6660]">{c.openingCapital}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED] print:text-[#18221D]">
               {formatCurrency(openingCapital)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
-            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.bankDeposits}</span>
-            <span dir="ltr" className="tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
+          <div className="flex justify-between py-2 print:py-1.5 border-b border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#E6E2DA]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94] print:text-[#5B6660]">{c.bankDeposits}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-emerald-700 dark:text-emerald-400 print:text-emerald-800">
               {formatCurrency(kpis.totalBankDeposits)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
-            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.bankWithdrawals}</span>
-            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED]">
+          <div className="flex justify-between py-2 print:py-1.5 border-b border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#E6E2DA]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94] print:text-[#5B6660]">{c.bankWithdrawals}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED] print:text-[#18221D]">
               {formatCurrency(kpis.totalBankWithdrawals)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
-            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.pisteurBalance}</span>
-            <span dir="ltr" className="tabular-nums font-semibold text-[#9E7D45] dark:text-[#C6A46C]">
+          <div className="flex justify-between py-2 print:py-1.5 border-b border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#E6E2DA]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94] print:text-[#5B6660]">{c.pisteurBalance}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#9E7D45] dark:text-[#C6A46C] print:text-[#7F6334]">
               {formatCurrency(kpis.netPisteurBalance)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
-            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.farmerPayables}</span>
-            <span dir="ltr" className="tabular-nums font-semibold text-rose-600 dark:text-rose-400">
+          <div className="flex justify-between py-2 print:py-1.5 border-b border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#E6E2DA]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94] print:text-[#5B6660]">{c.farmerPayables}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-rose-600 dark:text-rose-400 print:text-rose-700">
               {formatCurrency(kpis.farmerPayables)}
             </span>
           </div>
-          <div className="flex justify-between py-2 border-b border-[#E6E2DA] dark:border-[#1F2E28]">
-            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94]">{c.ownerWithdrawals}</span>
-            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED]">
+          <div className="flex justify-between py-2 print:py-1.5 border-b border-[#E6E2DA] dark:border-[#1F2E28] print:border-[#E6E2DA]">
+            <span className="font-medium text-[#5B6660] dark:text-[#8E9C94] print:text-[#5B6660]">{c.ownerWithdrawals}</span>
+            <span dir="ltr" className="tabular-nums font-semibold text-[#18221D] dark:text-[#ECEFED] print:text-[#18221D]">
               {formatCurrency(kpis.totalOwnerWithdrawals)}
             </span>
           </div>
-          <div className="flex justify-between items-center py-3 bg-[#9E7D45] dark:bg-[#7F6334] text-white px-4 rounded-lg font-bold">
+          <div className="flex justify-between items-center py-3 print:py-2 bg-[#9E7D45] dark:bg-[#7F6334] print:bg-[#9E7D45] text-white px-4 rounded-lg font-bold">
             <span>{c.currentStock}</span>
-            <span dir="ltr" className="tabular-nums text-sm sm:text-base">
+            <span dir="ltr" className="tabular-nums text-sm sm:text-base print:text-sm">
               {formatWeight(kpis.currentStockKg)} / {formatWeight(warehouseCapacityKg)}
             </span>
           </div>
