@@ -63,15 +63,55 @@ function useScrollCountUp(targetValue, duration = 1200) {
   return [ref, value];
 }
 
+const DASH_COPY = {
+  ar: {
+    txSavedToast: 'تم تسجيل الحركة البنكية بنجاح في الحساب!',
+    amountPlaceholder: 'مثال: 5 000 000',
+    refPlaceholder: 'رقم الشيك أو التحويل، أو الغرض',
+    gaugesHeading: 'مؤشرات الأداء المحورية',
+    grossSales: 'إجمالي المبيعات',
+    pulseHeading: 'نبض السيولة الميدانية والبنكية',
+    deliveredValue: 'قيمة المحصول المستلم',
+    bankFormula: '(الإيداعات - السحوبات)',
+    defaultDepositRef: 'إيداع بنكي',
+    defaultWithdrawalRef: 'سحب بنكي',
+  },
+  fr: {
+    txSavedToast: 'Opération bancaire enregistrée avec succès !',
+    amountPlaceholder: 'Ex : 5 000 000',
+    refPlaceholder: 'N° de chèque, virement ou motif',
+    gaugesHeading: 'Indicateurs Clés de Performance',
+    grossSales: 'Chiffre d’affaires',
+    pulseHeading: 'Liquidité Terrain & Trésorerie',
+    deliveredValue: 'Valeur livrée',
+    bankFormula: '(Dépôts - Retraits)',
+    defaultDepositRef: 'Dépôt bancaire',
+    defaultWithdrawalRef: 'Retrait bancaire',
+  },
+  en: {
+    txSavedToast: 'Bank transaction recorded successfully!',
+    amountPlaceholder: 'e.g. 5 000 000',
+    refPlaceholder: 'Check/transfer number or purpose',
+    gaugesHeading: 'Core Performance Gauges',
+    grossSales: 'Gross Revenue',
+    pulseHeading: 'Field Liquidity & Bank Pulse',
+    deliveredValue: 'Delivered Value',
+    bankFormula: '(Deposits - Withdrawals)',
+    defaultDepositRef: 'Bank Deposit',
+    defaultWithdrawalRef: 'Bank Withdrawal',
+  },
+};
+
 export default function Dashboard() {
-  const { kpis, formatCurrency, formatWeight, t, addBankTransaction } = useERP();
+  const { kpis, formatCurrency, formatWeight, t, lang, addBankTransaction } = useERP();
+  const d = DASH_COPY[lang] || DASH_COPY.ar;
   const [isBankModalOpen, setIsBankModalOpen] = useState(false);
   const [txToast, setTxToast] = useState(false);
 
   // Bank Form State
   const [txType, setTxType] = useState('deposit');
   const [txAmount, setTxAmount] = useState('');
-  const [txDate, setTxDate] = useState('2026-11-14');
+  const [txDate, setTxDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [txRef, setTxRef] = useState('');
 
   // Scroll count-up for Secondary Financial Pulse cards
@@ -86,7 +126,7 @@ export default function Dashboard() {
       type: txType,
       amount: Number(txAmount),
       date: txDate,
-      reference: txRef || (txType === 'deposit' ? 'إيداع بنكي' : 'سحب بنكي'),
+      reference: txRef || (txType === 'deposit' ? d.defaultDepositRef : d.defaultWithdrawalRef),
     });
 
     setIsBankModalOpen(false);
@@ -102,7 +142,7 @@ export default function Dashboard() {
       {txToast && (
         <div className="fixed bottom-6 start-6 z-50 flex items-center gap-3 bg-[#1B4332] dark:bg-[#11211B] text-white px-5 py-3 rounded-2xl shadow-xl dark:shadow-[0_10px_30px_rgba(0,0,0,0.5)] border border-[#B08D57]/40 dark:border-[#C6A46C]/40 animate-in slide-in-from-bottom-4 duration-300">
           <Check className="w-5 h-5 text-[#B08D57] dark:text-[#D4B47C]" />
-          <span className="text-sm font-bold">تم تسجيل الحركة البنكية بنجاح في الحساب!</span>
+          <span className="text-sm font-bold">{d.txSavedToast}</span>
         </div>
       )}
 
@@ -174,7 +214,7 @@ export default function Dashboard() {
                   required
                   min="1000"
                   step="1000"
-                  placeholder="مثال: 5 000 000"
+                  placeholder={d.amountPlaceholder}
                   value={txAmount}
                   onChange={(e) => setTxAmount(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 bg-white dark:bg-[#0D1A15] text-slate-900 dark:text-[#F3F5F4] placeholder-slate-400 dark:placeholder-[#647870] focus:outline-none focus:ring-2 focus:ring-[#1B4332] dark:focus:ring-[#C6A46C] font-mono text-base font-bold"
@@ -202,7 +242,7 @@ export default function Dashboard() {
                 </label>
                 <input
                   type="text"
-                  placeholder="رقم الشيك أو التحويل، أو الغرض (مثال: VIR-CARGILL-02)"
+                  placeholder={d.refPlaceholder}
                   value={txRef}
                   onChange={(e) => setTxRef(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-[#C6A46C]/20 bg-white dark:bg-[#0D1A15] text-slate-800 dark:text-[#F3F5F4] placeholder-slate-400 dark:placeholder-[#647870] focus:outline-none focus:ring-2 focus:ring-[#1B4332] dark:focus:ring-[#C6A46C] text-sm"
@@ -234,8 +274,8 @@ export default function Dashboard() {
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#1B4332] dark:bg-emerald-400 shrink-0" />
-            <h2 className="text-[11px] sm:text-sm font-bold text-slate-500 dark:text-[#94A69E] uppercase tracking-wider truncate">
-              مؤشرات الأداء المحورية • Radial Performance Gauges
+            <h2 className="text-xs sm:text-sm font-bold text-slate-500 dark:text-[#94A69E] uppercase tracking-wider leading-snug">
+              {d.gaugesHeading}
             </h2>
           </div>
           <span className="text-[10px] sm:text-xs font-bold text-slate-500 dark:text-[#94A69E] bg-white dark:bg-[#11211B] border border-slate-200/80 dark:border-[#C6A46C]/20 px-2 sm:px-3 py-0.5 sm:py-1 rounded-xl shrink-0" dir="ltr">
@@ -267,7 +307,7 @@ export default function Dashboard() {
             title={t('seasonProfitGauge')}
             subtitle={t('profitTarget10M')}
             secondaryMetrics={[
-              { label: 'إجمالي المبيعات', value: formatCurrency(kpis.totalShipmentsGrossRevenue) },
+              { label: d.grossSales, value: formatCurrency(kpis.totalShipmentsGrossRevenue) },
               { label: t('kpiExpenses'), value: formatCurrency(kpis.totalGeneralExpenses) },
             ]}
           />
@@ -278,8 +318,8 @@ export default function Dashboard() {
       <section className="space-y-3 pt-2">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-[#B08D57] dark:bg-[#D4B47C]" />
-          <h2 className="text-xs sm:text-sm font-bold text-slate-500 dark:text-[#94A69E] uppercase tracking-wider">
-            نبض السيولة الميدانية والبنكية • Financial Pulse & Liquidity
+          <h2 className="text-xs sm:text-sm font-bold text-slate-500 dark:text-[#94A69E] uppercase tracking-wider leading-snug">
+            {d.pulseHeading}
           </h2>
         </div>
 
@@ -327,7 +367,7 @@ export default function Dashboard() {
                 </span>
               </div>
               <div className="space-y-1">
-                <span className="text-slate-400 dark:text-[#94A69E] block font-medium">قيمة المحصول المستلم</span>
+                <span className="text-slate-400 dark:text-[#94A69E] block font-medium">{d.deliveredValue}</span>
                 <span dir="ltr" className="text-emerald-700 dark:text-emerald-400 font-black block font-mono text-sm text-start">
                   {formatCurrency(kpis.totalPisteurDeliveredValue)}
                 </span>
@@ -373,7 +413,7 @@ export default function Dashboard() {
                   {formatCurrency(bankAnimValue)}
                 </span>
                 <span className="text-xs font-bold text-slate-500 dark:text-[#94A69E] block mt-1">
-                  {t('netBankPosition')} (الإيداعات - السحوبات)
+                  {t('netBankPosition')} {d.bankFormula}
                 </span>
               </div>
             </div>

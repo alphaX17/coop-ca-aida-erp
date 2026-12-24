@@ -138,11 +138,11 @@ export default function AnimatedGaugeCard({
                 isStock ? 'bg-[#1B4332] dark:bg-emerald-400' : 'bg-[#B08D57] dark:text-[#D4B47C]'
               }`}
             />
-            <h3 className="text-xs sm:text-base lg:text-lg font-black text-slate-900 dark:text-[#F3F5F4] tracking-tight truncate">
+            <h3 className="text-[11px] sm:text-base lg:text-lg font-black text-slate-900 dark:text-[#F3F5F4] tracking-tight leading-snug">
               {title}
             </h3>
           </div>
-          <p className="text-[10px] sm:text-xs text-slate-500 dark:text-[#94A69E] font-medium ps-3.5 sm:ps-4.5 truncate hidden sm:block">
+          <p className="text-[10px] sm:text-xs text-slate-500 dark:text-[#94A69E] font-medium ps-3.5 sm:ps-4.5 hidden sm:block leading-snug">
             {subtitle}
           </p>
         </div>
@@ -274,11 +274,11 @@ export default function AnimatedGaugeCard({
       {secondaryMetrics && secondaryMetrics.length > 0 && (
         <div className="pt-2 sm:pt-4 border-t border-slate-100 dark:border-[#C6A46C]/10 grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-3 text-xs">
           {secondaryMetrics.map((m, idx) => (
-            <div key={idx} className="space-y-0.2 sm:space-y-0.5 min-w-0">
-              <span className="text-slate-400 dark:text-[#94A69E] block font-medium truncate text-[10px] sm:text-xs">{m.label}</span>
+            <div key={idx} className="space-y-0.5 min-w-0">
+              <span className="text-slate-400 dark:text-[#94A69E] block font-medium text-[10px] sm:text-xs leading-tight">{m.label}</span>
               <span
                 dir="ltr"
-                className="text-slate-800 dark:text-[#F3F5F4] font-extrabold block font-mono text-xs sm:text-sm truncate text-start inline-block"
+                className="text-slate-800 dark:text-[#F3F5F4] font-extrabold block font-mono text-[11px] sm:text-sm text-start inline-block"
               >
                 {m.value}
               </span>

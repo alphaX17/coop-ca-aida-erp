@@ -285,15 +285,15 @@ export default function Layout({ activeTab, onSelectTab, children }) {
       {/* FULL-WIDTH MAIN VIEWPORT */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden bg-[#FAF8F3] dark:bg-[#0A1410] w-full transition-colors duration-300">
         {/* EXECUTIVE HEADER: HAMBURGER TRIGGER + OFFICIAL LOGO & TITLE + THEME & LANGUAGE SWITCHERS */}
-        <header className="h-20 bg-white/95 dark:bg-[#0E1B16]/95 backdrop-blur-xs border-b border-slate-200/80 dark:border-[#C6A46C]/15 px-4 sm:px-8 flex items-center justify-between gap-3 sm:gap-4 shadow-2xs z-30 sticky top-0 w-full transition-colors duration-300">
+        <header className="min-h-18 py-2 bg-white/95 dark:bg-[#0E1B16]/95 backdrop-blur-xs border-b border-slate-200/80 dark:border-[#C6A46C]/15 px-2.5 sm:px-8 flex items-center justify-between gap-2 sm:gap-4 shadow-2xs z-30 sticky top-0 w-full transition-colors duration-300">
           {/* Start: 3-line Hamburger Menu Button + Official Company Logo & Active Module */}
-          <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1 overflow-hidden">
+          <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
             {/* 3-line Hamburger Menu Button */}
             <button
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
-              className="p-2 sm:p-2.5 rounded-2xl text-slate-700 dark:text-slate-200 hover:text-[#1B4332] dark:hover:text-[#D4B47C] hover:bg-slate-100/90 dark:hover:bg-[#172D24] active:scale-95 transition-all duration-150 border border-slate-200/60 dark:border-[#C6A46C]/20 shadow-2xs shrink-0 flex items-center justify-center cursor-pointer group"
-              aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+              className="p-1.5 sm:p-2.5 rounded-xl sm:rounded-2xl text-slate-700 dark:text-slate-200 hover:text-[#1B4332] dark:hover:text-[#D4B47C] hover:bg-slate-100/90 dark:hover:bg-[#172D24] active:scale-95 transition-all duration-150 border border-slate-200/60 dark:border-[#C6A46C]/20 shadow-2xs shrink-0 flex items-center justify-center cursor-pointer group"
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             >
               {menuOpen ? (
                 <X className="w-5 h-5 sm:w-6 sm:h-6 text-[#B08D57] dark:text-[#D4B47C]" />
@@ -303,8 +303,8 @@ export default function Layout({ activeTab, onSelectTab, children }) {
             </button>
 
             {/* Official Company Logo (Inside Solid White Circle) & Brand Name */}
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 overflow-hidden">
-              <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white p-1 sm:p-1.5 shadow-sm ring-1 ring-[#C6A46C]/40 flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white p-1 sm:p-1.5 shadow-sm ring-1 ring-[#C6A46C]/40 flex items-center justify-center shrink-0">
                 <img
                   src={logoUrl}
                   alt="COOP CA AÏDA Logo"
@@ -319,21 +319,21 @@ export default function Layout({ activeTab, onSelectTab, children }) {
                 <Scale className="w-5 h-5 text-[#1B4332] hidden" />
               </div>
 
-              <div className="min-w-0 flex-1 overflow-hidden">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <span className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-[#F3F5F4] truncate">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-extrabold text-xs sm:text-base tracking-tight text-slate-900 dark:text-[#F3F5F4] leading-tight whitespace-nowrap">
                     COOP CA AÏDA
                   </span>
                   <span className="text-[10px] bg-[#B08D57]/15 dark:bg-[#B08D57]/20 text-[#8E6F3E] dark:text-[#D4B47C] font-bold px-1.5 py-0.2 rounded border border-[#B08D57]/30 dark:border-[#C6A46C]/30 hidden md:inline-block shrink-0">
                     DE MAN
                   </span>
                 </div>
-                <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-[#94A69E] font-medium min-w-0 overflow-hidden">
-                  <span className="text-[#1B4332] dark:text-[#D4B47C] font-bold shrink-0">
+                <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-slate-500 dark:text-[#94A69E] font-medium leading-tight">
+                  <span className="text-[#1B4332] dark:text-[#D4B47C] font-bold">
                     {t(activeNavItem.labelKey)}
                   </span>
                   <span className="text-slate-300 dark:text-slate-600 hidden lg:inline shrink-0">•</span>
-                  <span className="text-[11px] text-slate-400 dark:text-[#94A69E]/80 hidden lg:inline truncate min-w-0">
+                  <span className="text-[11px] text-slate-400 dark:text-[#94A69E]/80 hidden lg:inline">
                     {t(activeNavItem.subtitleKey)}
                   </span>
                 </div>
@@ -342,7 +342,7 @@ export default function Layout({ activeTab, onSelectTab, children }) {
           </div>
 
           {/* End: Sync Indicator + Lock Button + Sun / Moon Theme Toggle + Globe Language Selector */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Subtle Live Sync Status Indicator */}
             <div
               className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-50 dark:bg-[#11211B] border border-slate-200/80 dark:border-[#C6A46C]/20 text-[11px] font-bold"
@@ -398,7 +398,19 @@ export default function Layout({ activeTab, onSelectTab, children }) {
               type="button"
               onClick={toggleTheme}
               className="p-2 sm:p-2.5 rounded-2xl border border-slate-200/90 dark:border-[#C6A46C]/25 bg-white dark:bg-[#11211B] text-slate-700 dark:text-[#D4B47C] hover:text-[#B08D57] dark:hover:text-[#F3F5F4] hover:bg-slate-50 dark:hover:bg-[#172D24] shadow-2xs transition-all duration-200 cursor-pointer active:scale-95 flex items-center justify-center"
-              title={theme === 'dark' ? 'Activer le mode clair / تفعيل الوضع النهاري' : 'Activer le mode sombre / تفعيل الوضع الليلي'}
+              title={
+                theme === 'dark'
+                  ? lang === 'ar'
+                    ? 'تفعيل الوضع النهاري'
+                    : lang === 'fr'
+                    ? 'Activer le mode clair'
+                    : 'Switch to light mode'
+                  : lang === 'ar'
+                  ? 'تفعيل الوضع الليلي'
+                  : lang === 'fr'
+                  ? 'Activer le mode sombre'
+                  : 'Switch to dark mode'
+              }
               aria-label="Basculer le thème"
             >
               {theme === 'dark' ? (
@@ -418,7 +430,7 @@ export default function Layout({ activeTab, onSelectTab, children }) {
                     ? 'bg-[#1B4332] text-white border-[#1B4332] ring-2 ring-[#B08D57]/30'
                     : 'bg-white dark:bg-[#11211B] hover:bg-slate-50 dark:hover:bg-[#172D24] text-slate-700 dark:text-[#F3F5F4] hover:text-[#1B4332] dark:hover:text-[#D4B47C] border-slate-200/90 dark:border-[#C6A46C]/25'
                 }`}
-                aria-label="Changer de langue / تفعيل اللغة"
+                aria-label={lang === 'ar' ? 'تغيير اللغة' : lang === 'fr' ? 'Changer de langue' : 'Change language'}
                 aria-expanded={langDropdownOpen}
               >
                 <Globe className={`w-4 h-4 sm:w-4.5 sm:h-4.5 transition-colors ${
