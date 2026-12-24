@@ -367,7 +367,7 @@ export const ERPProvider = ({ children }) => {
     }
     return {
       openingCapital: 0,
-      warehouseCapacityKg: 50000,
+      warehouseCapacityKg: 300000,
       pisteurs: [],
       directFarmers: [],
       shipments: [],
@@ -440,7 +440,7 @@ export const ERPProvider = ({ children }) => {
         skipNextPushRef.current = true;
         setData({
           openingCapital: Number(remote.openingCapital || 0),
-          warehouseCapacityKg: Number(remote.warehouseCapacityKg || 50000),
+          warehouseCapacityKg: Number(remote.warehouseCapacityKg || 300000),
           pisteurs: Array.isArray(remote.pisteurs) ? remote.pisteurs : [],
           directFarmers: Array.isArray(remote.directFarmers) ? remote.directFarmers : [],
           shipments: Array.isArray(remote.shipments) ? remote.shipments : [],
@@ -556,7 +556,7 @@ export const ERPProvider = ({ children }) => {
   const resetDemoData = () => {
     const emptyState = {
       openingCapital: 0,
-      warehouseCapacityKg: 50000,
+      warehouseCapacityKg: 300000,
       pisteurs: [],
       directFarmers: [],
       shipments: [],
@@ -573,7 +573,7 @@ export const ERPProvider = ({ children }) => {
   const clearAllData = () => {
     const emptyState = {
       openingCapital: 0,
-      warehouseCapacityKg: 50000,
+      warehouseCapacityKg: 300000,
       pisteurs: [],
       directFarmers: [],
       shipments: [],
@@ -1112,7 +1112,7 @@ export const ERPProvider = ({ children }) => {
     // State collections
     data,
     openingCapital: Number(data.openingCapital || 0),
-    warehouseCapacityKg: Number(data.warehouseCapacityKg || 50000),
+    warehouseCapacityKg: Number(data.warehouseCapacityKg || 300000),
     pisteurs: data.pisteurs,
     directFarmers: data.directFarmers,
     shipments: data.shipments,

@@ -114,10 +114,10 @@ function readTab(tabName) {
 
 function buildFullState() {
   const settingsRows = readTab('Settings');
-  const settings = { openingCapital: 0, warehouseCapacityKg: 50000 };
+  const settings = { openingCapital: 0, warehouseCapacityKg: 300000 };
   settingsRows.forEach((r) => {
     if (r.key === 'openingCapital') settings.openingCapital = Number(r.value || 0);
-    if (r.key === 'warehouseCapacityKg') settings.warehouseCapacityKg = Number(r.value || 50000);
+    if (r.key === 'warehouseCapacityKg') settings.warehouseCapacityKg = Number(r.value || 300000);
   });
 
   const pisteurRows = readTab('Pisteurs');
@@ -251,7 +251,7 @@ function saveFullState(state) {
   try {
     writeTab('Settings', [
       { key: 'openingCapital', value: Number(state.openingCapital || 0) },
-      { key: 'warehouseCapacityKg', value: Number(state.warehouseCapacityKg || 50000) },
+      { key: 'warehouseCapacityKg', value: Number(state.warehouseCapacityKg || 300000) },
     ]);
 
     const pisteurs = state.pisteurs || [];

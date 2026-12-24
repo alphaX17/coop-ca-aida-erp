@@ -202,7 +202,11 @@ export default function AnimatedGaugeCard({
 
           <circle cx="232" cy="182" r="2" className="fill-[#C5BFA8] dark:fill-[#31453D]" />
           <text x="232" y="200" textAnchor="middle" fontSize="10.5" fontWeight="600" className="fill-[#8A948E] dark:fill-[#6B7A72]">
-            {isStock ? (lang === 'ar' ? '50 طن' : '50 T') : '10 M'}
+            {isStock
+              ? lang === 'ar'
+                ? `${Math.round(maxValue / 1000)} طن`
+                : `${Math.round(maxValue / 1000)} T`
+              : `${Math.round(maxValue / 1000000)} M`}
           </text>
         </svg>
 

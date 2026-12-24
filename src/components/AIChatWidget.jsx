@@ -65,6 +65,27 @@ const SPEECH_LANG_MAP = {
   en: 'en-US',
 };
 
+function mergeUniqueText(base, chunk) {
+  const a = (base || '').trim();
+  const b = (chunk || '').trim();
+  if (!b) return a;
+  if (!a) return b;
+  if (b.startsWith(a)) return b;
+  if (a.endsWith(b)) return a;
+
+  const aWords = a.split(/\s+/);
+  const bWords = b.split(/\s+/);
+  const maxOverlap = Math.min(aWords.length, bWords.length);
+  for (let len = maxOverlap; len > 0; len--) {
+    const aTail = aWords.slice(-len).join(' ');
+    const bHead = bWords.slice(0, len).join(' ');
+    if (aTail === bHead) {
+      return [...aWords, ...bWords.slice(len)].join(' ');
+    }
+  }
+  return `${a} ${b}`;
+}
+
 export default function AIChatWidget() {
   const { lang, askAI, syncStatus, setShowCloudModal } = useERP();
   const c = COPY[lang] || COPY.ar;
@@ -131,33 +152,37 @@ export default function AIChatWidget() {
     shouldListenRef.current = true;
     setIsListening(true);
 
+    const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+
     const launchRecognition = () => {
       if (!shouldListenRef.current) return;
 
       const recognition = new SpeechRecognition();
-      recognition.continuous = true;
+      // On mobile Chrome/Safari, continuous=true causes duplicated cumulative transcripts;
+      // using continuous=false with seamless auto-restart in onend avoids all duplication.
+      recognition.continuous = !isMobile;
       recognition.interimResults = true;
       recognition.maxAlternatives = 1;
       recognition.lang = SPEECH_LANG_MAP[lang] || 'ar-SA';
 
       let sessionFinal = '';
+      let lastInterim = '';
 
       recognition.onresult = (event) => {
         let interim = '';
-        let rebuiltFinal = '';
-        for (let i = 0; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = (event.results[i][0]?.transcript || '').trim();
+          if (!transcript) continue;
           if (event.results[i].isFinal) {
-            rebuiltFinal += transcript + ' ';
+            sessionFinal = mergeUniqueText(sessionFinal, transcript);
           } else {
-            interim += transcript;
+            interim = mergeUniqueText(interim, transcript);
           }
         }
-        sessionFinal = rebuiltFinal;
-        const combined = [prefixTextRef.current, finalTranscriptRef.current, sessionFinal, interim]
-          .map((s) => s.trim())
-          .filter(Boolean)
-          .join(' ');
+        lastInterim = interim;
+        const committed = mergeUniqueText(finalTranscriptRef.current, sessionFinal);
+        const live = mergeUniqueText(committed, interim);
+        const combined = [prefixTextRef.current, live].filter(Boolean).join(' ').trim();
         setInput(combined);
       };
 
@@ -169,17 +194,21 @@ export default function AIChatWidget() {
       };
 
       recognition.onend = () => {
-        if (sessionFinal.trim()) {
-          finalTranscriptRef.current = [finalTranscriptRef.current, sessionFinal.trim()]
-            .filter(Boolean)
-            .join(' ');
+        const finalized = sessionFinal.trim() || (isMobile ? lastInterim.trim() : '');
+        if (finalized) {
+          finalTranscriptRef.current = mergeUniqueText(finalTranscriptRef.current, finalized);
+          const combined = [prefixTextRef.current, finalTranscriptRef.current].filter(Boolean).join(' ').trim();
+          setInput(combined);
         }
         if (shouldListenRef.current) {
-          try {
-            launchRecognition();
-          } catch {
-            stopVoiceRecording();
-          }
+          setTimeout(() => {
+            if (!shouldListenRef.current) return;
+            try {
+              launchRecognition();
+            } catch {
+              stopVoiceRecording();
+            }
+          }, isMobile ? 120 : 0);
         } else {
           setIsListening(false);
           recognitionRef.current = null;
